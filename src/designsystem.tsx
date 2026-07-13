@@ -11,7 +11,7 @@ function DesignSystem() {
   return (
     <main className="ds-main">
       <section className="ds-hero">
-        <img src="/assets/sidebar-logo.svg" alt="Terra Classic" />
+        <img src="/assets/terraclassic-report-logo.svg" alt="Terra Classic Four Years After: State of the Chain Report" />
         <div>
           <h1>Terra Classic Report design system</h1>
           <p>Report patterns inherit the existing Terra Classic website typography, token scale, restrained navigation behavior, and public-interest tone.</p>

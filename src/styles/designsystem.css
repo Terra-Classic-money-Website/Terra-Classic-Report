@@ -15,8 +15,9 @@
 
 .ds-hero img {
   display: block;
-  width: 221px;
-  height: 46px;
+  width: 240px;
+  height: auto;
+  max-width: 100%;
 }
 
 .ds-hero h1 {

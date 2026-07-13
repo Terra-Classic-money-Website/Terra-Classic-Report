@@ -3,7 +3,7 @@ import type { ReportNavItem, ReportPage } from "../../docs/types";
 import { reportGroups } from "../../docs/routing";
 import { searchIndex } from "../../docs/generated/searchIndex";
 
-const asset = (name: string) => `/assets/${name}`;
+const REPORT_LOGO = "/assets/terraclassic-report-logo.svg";
 
 function MenuIcon({ open }: { open: boolean }) {
   return (
@@ -273,7 +273,7 @@ function ReportSidebar({
       <div className="docs-sidebar-inner">
         <div className="docs-sidebar-brand">
           <a className="docs-brand-lockup" href="/" aria-label="Terra Classic Report overview" onClick={onNavigate}>
-            <img className="docs-brand-full" src={asset("sidebar-logo.svg")} alt="" />
+            <img className="docs-brand-full" src={REPORT_LOGO} alt="" />
           </a>
         </div>
 
@@ -305,13 +305,9 @@ function ReportSidebar({
               <NavClusterIcon variant="back" />
               <span>Back to Terra-Classic.money</span>
             </a>
-            <div className="docs-sidebar-disclaimer">
-              <strong>Disclaimers:</strong>
+            <div className="docs-sidebar-summary">
               <p>
-                Terra-Classic.money is not the official website of Terra Classic. Just as no one owns the technology behind email, no one owns the Terra Classic blockchain. Accordingly, no single entity can speak with authority on behalf of Terra Classic.
-              </p>
-              <p>
-                This website is provided for informational purposes only and does not constitute investment advice, a solicitation, or an offer to buy or sell any securities, tokens, or other financial instruments. The content presented is intended to offer insight into the Terra Classic blockchain and its native assets (LUNC and USTC), and should not be interpreted as legal or financial guidance. Visitors are strongly encouraged to conduct their own independent research, and to consult with qualified legal and financial professionals before making any investment decisions. The authors, contributors, and affiliated entities expressly disclaim all liability for any actions taken based on the content of this website.
+                Independent, evidence-led assessment of Terra Classic’s protocol health, governance reality, economics, ecosystem traction, brand/reputation, and risk—written primarily for investors, and secondarily for builders and validators. Its goal is to replace narratives with verifiable facts, identify the true blockers to recovery, and define what must change for Terra Classic to regain competitiveness.
               </p>
             </div>
           </footer>
@@ -362,7 +358,7 @@ export function ReportShell({ activePage, children }: { activePage: ReportPage |
           </button>
           <span className="docs-mobile-separator" aria-hidden="true" />
           <a className="docs-mobile-brand" href="/" onClick={closeDrawer} aria-label="Terra Classic Report overview">
-            <img src={asset("sidebar-logo.svg")} alt="" />
+            <img src={REPORT_LOGO} alt="" />
           </a>
         </div>
         <a className="docs-mobile-back" href="https://terra-classic.money/">

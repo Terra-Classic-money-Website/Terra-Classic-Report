@@ -8,6 +8,7 @@ const root = process.cwd();
 const dist = path.join(root, "dist");
 const outputDir = path.join(root, "test-results/report-browser");
 const expectedTitle = "Terra Classic Four Years After: State of the Chain Report (2022–2026)";
+const expectedSidebarSummary = "Independent, evidence-led assessment of Terra Classic’s protocol health, governance reality, economics, ecosystem traction, brand/reputation, and risk—written primarily for investors, and secondarily for builders and validators. Its goal is to replace narratives with verifiable facts, identify the true blockers to recovery, and define what must change for Terra Classic to regain competitiveness.";
 const importManifest = JSON.parse(fs.readFileSync(path.join(root, "content/report-import-manifest.json"), "utf8"));
 const mimeTypes = {
   ".css": "text/css; charset=utf-8",
@@ -136,6 +137,22 @@ try {
   assert.equal(await page.locator(".docs-nav-group").count(), 13);
   assert.equal(await page.locator(".docs-nav a.docs-nav-link").count(), 48);
   assert.equal(await page.locator(".docs-markdown a[href^='/']").count(), 48);
+  assert.equal(await page.locator(".docs-sidebar-summary").innerText(), expectedSidebarSummary);
+  assert.equal(await page.locator(".docs-sidebar-summary strong").count(), 0);
+  const desktopLogo = page.locator(".docs-brand-full");
+  assert.equal(await desktopLogo.getAttribute("src"), "/assets/terraclassic-report-logo.svg");
+  assert.deepEqual(await desktopLogo.evaluate((image) => ({
+    complete: image.complete,
+    naturalHeight: image.naturalHeight,
+    naturalWidth: image.naturalWidth,
+  })), { complete: true, naturalHeight: 456, naturalWidth: 975 });
+  assert.deepEqual(await page.evaluate(() => ({
+    groupHeadingLineHeight: getComputedStyle(document.querySelector(".docs-nav-group h2")).lineHeight,
+    itemGap: getComputedStyle(document.querySelector(".docs-nav-rows")).rowGap,
+    itemLineHeight: getComputedStyle(document.querySelector(".docs-nav-row")).lineHeight,
+  })), { groupHeadingLineHeight: "28px", itemGap: "8px", itemLineHeight: "22px" });
+  await page.locator(".docs-sidebar-summary").screenshot({ path: path.join(outputDir, "report-sidebar-summary.png") });
+  await page.locator(".docs-sidebar-scroll").evaluate((element) => { element.scrollTop = 0; });
   await assertNoHorizontalOverflow(page, "wide overview");
   await assertShellGeometry(page, "wide");
   await page.screenshot({ path: path.join(outputDir, "report-wide-1600x1000.png"), fullPage: true });
@@ -147,6 +164,7 @@ try {
   ]) {
     await page.setViewportSize({ width: viewport.width, height: viewport.height });
     await page.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
+    assert.equal(await page.locator(".docs-mobile-brand img").getAttribute("src"), "/assets/terraclassic-report-logo.svg");
     await assertNoHorizontalOverflow(page, `${viewport.name} overview`);
     await assertShellGeometry(page, viewport.mode);
     await page.screenshot({ path: path.join(outputDir, `report-overview-${viewport.name}-${viewport.width}x${viewport.height}.png`), fullPage: true });
