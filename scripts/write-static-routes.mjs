@@ -3,20 +3,20 @@ import path from "node:path";
 
 const root = process.cwd();
 const dist = path.join(root, "dist");
-const manifestPath = path.join(root, "src/docs/generated/docsManifest.ts");
+const manifestPath = path.join(root, "src/docs/generated/reportManifest.ts");
 const indexPath = path.join(dist, "index.html");
-const siteUrl = "https://docs.terra-classic.money";
-const titleSuffix = "Independent Documentation for Terra Classic, LUNC & USTC";
+const siteUrl = "https://report.terra-classic.money";
+const titleSuffix = "Terra Classic Four Years After: State of the Chain Report (2022–2026)";
 const notFoundTitle = `Page not found - ${titleSuffix}`;
-const notFoundDescription = "The requested Terra Classic Docs page could not be found. Use search or return to the documentation start page.";
+const notFoundDescription = "The requested Terra Classic Report page could not be found. Search the report or return to its overview.";
 
 if (!fs.existsSync(indexPath)) {
   throw new Error("dist/index.html does not exist. Run vite build first.");
 }
 
 const manifestSource = fs.readFileSync(manifestPath, "utf8");
-const match = manifestSource.match(/export const docsPages = ([\s\S]*?) satisfies DocsPage\[];/);
-if (!match) throw new Error("Could not read generated docs manifest.");
+const match = manifestSource.match(/export const reportPages = ([\s\S]*?) satisfies ReportPage\[];/);
+if (!match) throw new Error("Could not read generated report manifest.");
 
 const pages = JSON.parse(match[1]);
 const html = fs.readFileSync(indexPath, "utf8");
@@ -35,11 +35,11 @@ function absoluteUrl(pathname) {
 }
 
 function canonicalPath(page) {
-  return page.slug === "start" ? "/" : page.path;
+  return page.path;
 }
 
 function pageTitle(page) {
-  return `${page.title} - ${titleSuffix}`;
+  return page.slug === "start" ? titleSuffix : `${page.title} - ${titleSuffix}`;
 }
 
 function withPageMetadata(sourceHtml, page) {
@@ -83,7 +83,7 @@ function writeTextFile(filePath, content) {
 const defaultPage = pages.find((page) => page.slug === "start") ?? pages[0];
 fs.writeFileSync(indexPath, withPageMetadata(html, defaultPage));
 
-for (const page of pages) {
+for (const page of pages.filter((candidate) => candidate.slug !== "start")) {
   const routeDir = path.join(dist, page.slug);
   fs.mkdirSync(routeDir, { recursive: true });
   fs.writeFileSync(path.join(routeDir, "index.html"), withPageMetadata(html, page));
@@ -108,4 +108,4 @@ Allow: /
 
 Sitemap: ${absoluteUrl("/sitemap.xml")}`);
 
-console.log(`Wrote ${pages.length} static docs route entry files, 404.html, robots.txt, and sitemap.xml with ${sitemapUrls.length} URLs.`);
+console.log(`Wrote 48 static report article entries, 404.html, robots.txt, and sitemap.xml with ${sitemapUrls.length} URLs.`);

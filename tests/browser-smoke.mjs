@@ -1,0 +1,292 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+import { chromium } from "playwright";
+
+const root = process.cwd();
+const dist = path.join(root, "dist");
+const outputDir = path.join(root, "test-results/report-browser");
+const expectedTitle = "Terra Classic Four Years After: State of the Chain Report (2022–2026)";
+const importManifest = JSON.parse(fs.readFileSync(path.join(root, "content/report-import-manifest.json"), "utf8"));
+const mimeTypes = {
+  ".css": "text/css; charset=utf-8",
+  ".html": "text/html; charset=utf-8",
+  ".ico": "image/x-icon",
+  ".jpg": "image/jpeg",
+  ".js": "text/javascript; charset=utf-8",
+  ".mp4": "video/mp4",
+  ".png": "image/png",
+  ".svg": "image/svg+xml",
+  ".woff2": "font/woff2",
+  ".xml": "application/xml; charset=utf-8",
+};
+
+function localFile(requestPath) {
+  const pathname = decodeURIComponent(new URL(requestPath, "http://localhost").pathname);
+  const relative = pathname.replace(/^\/+/, "");
+  const direct = path.join(dist, relative);
+  const candidates = pathname === "/"
+    ? [path.join(dist, "index.html")]
+    : [direct, path.join(direct, "index.html")];
+  return candidates.find((candidate) => fs.existsSync(candidate) && fs.statSync(candidate).isFile()) ?? null;
+}
+
+function serveFile(request, response, filePath, statusCode = 200) {
+  const stat = fs.statSync(filePath);
+  const type = mimeTypes[path.extname(filePath).toLowerCase()] ?? "application/octet-stream";
+  const range = request.headers.range;
+  response.setHeader("Accept-Ranges", "bytes");
+  response.setHeader("Content-Type", type);
+
+  if (range) {
+    const match = range.match(/bytes=(\d+)-(\d*)/);
+    if (match) {
+      const start = Number(match[1]);
+      const end = match[2] ? Math.min(Number(match[2]), stat.size - 1) : stat.size - 1;
+      response.writeHead(206, {
+        "Content-Length": end - start + 1,
+        "Content-Range": `bytes ${start}-${end}/${stat.size}`,
+      });
+      fs.createReadStream(filePath, { start, end }).pipe(response);
+      return;
+    }
+  }
+
+  response.writeHead(statusCode, { "Content-Length": stat.size });
+  fs.createReadStream(filePath).pipe(response);
+}
+
+function startServer() {
+  const server = http.createServer((request, response) => {
+    const filePath = localFile(request.url ?? "/");
+    if (filePath) {
+      serveFile(request, response, filePath);
+      return;
+    }
+    serveFile(request, response, path.join(dist, "404.html"), 404);
+  });
+  return new Promise((resolve) => {
+    server.listen(0, "127.0.0.1", () => {
+      const address = server.address();
+      assert.ok(address && typeof address !== "string");
+      resolve({ server, baseUrl: `http://127.0.0.1:${address.port}` });
+    });
+  });
+}
+
+async function assertNoHorizontalOverflow(page, label) {
+  const dimensions = await page.evaluate(() => ({
+    clientWidth: document.documentElement.clientWidth,
+    scrollWidth: document.documentElement.scrollWidth,
+  }));
+  assert.ok(dimensions.scrollWidth <= dimensions.clientWidth + 1, `${label} has horizontal overflow: ${JSON.stringify(dimensions)}`);
+}
+
+async function assertShellGeometry(page, mode) {
+  const geometry = await page.evaluate(() => {
+    const rect = (selector) => {
+      const box = document.querySelector(selector)?.getBoundingClientRect();
+      return box ? { height: Math.round(box.height), left: Math.round(box.left), width: Math.round(box.width) } : null;
+    };
+    return {
+      main: rect(".docs-main"),
+      sidebar: rect(".docs-sidebar"),
+      tocDisplay: getComputedStyle(document.querySelector(".docs-toc")).display,
+      topbar: rect(".docs-mobile-topbar"),
+      topbarDisplay: getComputedStyle(document.querySelector(".docs-mobile-topbar")).display,
+      viewportWidth: document.documentElement.clientWidth,
+    };
+  });
+
+  assert.equal(geometry.sidebar?.width, mode === "mobile" ? geometry.viewportWidth : 320);
+  if (mode === "wide") {
+    assert.equal(geometry.main?.left, 320);
+    assert.equal(geometry.topbarDisplay, "none");
+    assert.notEqual(geometry.tocDisplay, "none");
+  } else {
+    assert.equal(geometry.main?.left, 0);
+    assert.notEqual(geometry.topbarDisplay, "none");
+    assert.equal(geometry.topbar?.height, mode === "tablet" ? 96 : 64);
+    assert.equal(geometry.tocDisplay, "none");
+  }
+}
+
+if (!fs.existsSync(path.join(dist, "index.html"))) {
+  throw new Error("dist/index.html is missing. Run npm run build before browser smoke tests.");
+}
+
+fs.rmSync(outputDir, { recursive: true, force: true });
+fs.mkdirSync(outputDir, { recursive: true });
+
+const { server, baseUrl } = await startServer();
+const browser = await chromium.launch({ headless: true });
+const page = await browser.newPage({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 1 });
+const browserErrors = [];
+page.on("console", (message) => {
+  if (message.type() === "error") browserErrors.push(`console: ${message.text()}`);
+});
+page.on("pageerror", (error) => browserErrors.push(`page: ${error.message}`));
+
+try {
+  let response = await page.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
+  assert.equal(response?.status(), 200);
+  assert.equal(await page.title(), expectedTitle);
+  await page.getByRole("heading", { level: 1, name: expectedTitle }).waitFor();
+  assert.equal(await page.locator(".docs-nav-group").count(), 13);
+  assert.equal(await page.locator(".docs-nav a.docs-nav-link").count(), 48);
+  assert.equal(await page.locator(".docs-markdown a[href^='/']").count(), 48);
+  await assertNoHorizontalOverflow(page, "wide overview");
+  await assertShellGeometry(page, "wide");
+  await page.screenshot({ path: path.join(outputDir, "report-wide-1600x1000.png"), fullPage: true });
+
+  for (const viewport of [
+    { name: "desktop", mode: "wide", width: 1400, height: 900 },
+    { name: "tablet", mode: "tablet", width: 1024, height: 900 },
+    { name: "mobile", mode: "mobile", width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await page.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
+    await assertNoHorizontalOverflow(page, `${viewport.name} overview`);
+    await assertShellGeometry(page, viewport.mode);
+    await page.screenshot({ path: path.join(outputDir, `report-overview-${viewport.name}-${viewport.width}x${viewport.height}.png`), fullPage: true });
+  }
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  await page.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
+
+  const search = page.getByRole("searchbox", { name: "Search report" });
+  await search.fill("adversarial domains");
+  const dataSourcesResult = page.locator(".docs-search-results a", { hasText: "13.3 Data Sources" });
+  await dataSourcesResult.waitFor();
+  await search.press("Tab");
+  await page.keyboard.press("Enter");
+  await page.getByRole("heading", { level: 1, name: "13.3 Data Sources (Sources Register)" }).waitFor();
+  assert.equal(new URL(page.url()).pathname, "/13-appendices/data-sources-register/");
+
+  response = await page.goto(`${baseUrl}/04-protocol-network-health/network-overview/`, { waitUntil: "networkidle" });
+  assert.equal(response?.status(), 200);
+  await page.getByRole("heading", { level: 1, name: "4.1. Network Overview" }).waitFor();
+  assert.equal(await page.locator(".docs-toc a").count() > 0, true);
+  assert.equal(await page.locator(".docs-page-neighbors a").count(), 2);
+  assert.match(await page.locator(".docs-nav-row--active").innerText(), /4\.1\. Network Overview/);
+  const firstTocLink = page.locator(".docs-toc a").first();
+  const firstTocHref = await firstTocLink.getAttribute("href");
+  assert.ok(firstTocHref?.startsWith("#"));
+  await firstTocLink.click();
+  assert.equal(new URL(page.url()).hash, firstTocHref);
+  assert.equal(await page.locator(`[id="${firstTocHref.slice(1)}"]`).count(), 1);
+  assert.equal(await page.locator(".docs-markdown img").count(), 3);
+  const firstImage = page.locator(".docs-markdown img").first();
+  await firstImage.scrollIntoViewIfNeeded();
+  await firstImage.waitFor({ state: "visible" });
+  assert.ok((await firstImage.getAttribute("alt"))?.trim());
+  assert.equal(await firstImage.evaluate((image) => image.complete && image.naturalWidth > 0), true);
+  const video = page.locator("video");
+  assert.equal(await video.count(), 1);
+  const videoContract = await video.evaluate((element) => ({
+    autoplay: element.autoplay,
+    controls: element.controls,
+    playsInline: element.playsInline,
+    poster: element.getAttribute("poster"),
+    preload: element.preload,
+    src: element.querySelector("source")?.getAttribute("src"),
+  }));
+  assert.deepEqual(videoContract, {
+    autoplay: false,
+    controls: true,
+    playsInline: true,
+    poster: "/assets/report/video-posters/chapter-04.jpg",
+    preload: "metadata",
+    src: "/assets/report/videos/chapter-04.mp4",
+  });
+  const externalSourceLink = page.locator('.docs-markdown a[target="_blank"]').first();
+  assert.equal(await externalSourceLink.getAttribute("rel"), "noopener noreferrer");
+  assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), "https://report.terra-classic.money/04-protocol-network-health/network-overview/");
+  await assertNoHorizontalOverflow(page, "wide article");
+
+  const articleById = new Map(importManifest.articles.map((article) => [article.featurebaseArticleId, article]));
+  for (const placement of importManifest.videos.placements) {
+    const article = articleById.get(placement.articleId);
+    assert.ok(article, `Video article ${placement.articleId} is absent from the import manifest.`);
+    response = await page.goto(`${baseUrl}${article.route}`, { waitUntil: "domcontentloaded" });
+    assert.equal(response?.status(), 200, article.route);
+    const articleVideo = page.locator("video");
+    await articleVideo.waitFor();
+    const playback = await articleVideo.evaluate(async (element) => {
+      if (element.readyState === 0) {
+        await new Promise((resolve, reject) => {
+          const timeout = window.setTimeout(() => reject(new Error("video metadata timeout")), 10_000);
+          element.addEventListener("loadedmetadata", () => {
+            window.clearTimeout(timeout);
+            resolve();
+          }, { once: true });
+          element.load();
+        });
+      }
+      element.muted = true;
+      await element.play();
+      await new Promise((resolve) => window.setTimeout(resolve, 80));
+      const result = {
+        duration: element.duration,
+        pausedDuringTest: element.paused,
+        videoHeight: element.videoHeight,
+        videoWidth: element.videoWidth,
+      };
+      element.pause();
+      element.currentTime = 0;
+      return result;
+    });
+    assert.equal(playback.pausedDuringTest, false, article.route);
+    assert.ok(playback.duration > 0, article.route);
+    assert.equal(playback.videoWidth, 1280, article.route);
+    assert.equal(playback.videoHeight, 720, article.route);
+  }
+
+  response = await page.goto(`${baseUrl}/05-validators-decentralization-governance/validator-economics-sustainability/`, { waitUntil: "networkidle" });
+  assert.equal(response?.status(), 200);
+  assert.equal(await page.locator(".docs-table-wrap").count(), 4);
+  assert.equal(await page.locator(".docs-table-wrap table").count(), 4);
+
+  response = await page.goto(`${baseUrl}/01-front-matter/executive-summary/`, { waitUntil: "networkidle" });
+  assert.equal(response?.status(), 200);
+  const crossSectionNext = page.locator(".docs-page-neighbors a").last();
+  assert.equal(await crossSectionNext.getAttribute("href"), "/02-premise-gift-problem/terra-classic-as-a-gift/");
+  assert.match(await crossSectionNext.innerText(), /2\.1\. Terra Classic as a Gift/);
+
+  for (const viewport of [
+    { name: "desktop", mode: "wide", width: 1400, height: 900 },
+    { name: "tablet", mode: "tablet", width: 1024, height: 900 },
+    { name: "mobile", mode: "mobile", width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+    await page.goto(`${baseUrl}/04-protocol-network-health/network-overview/`, { waitUntil: "networkidle" });
+    await assertNoHorizontalOverflow(page, `${viewport.name} article`);
+    await assertShellGeometry(page, viewport.mode);
+    await page.screenshot({ path: path.join(outputDir, `report-${viewport.name}-${viewport.width}x${viewport.height}.png`), fullPage: true });
+  }
+
+  const mobileMenu = page.getByRole("button", { name: "Open report navigation" });
+  await mobileMenu.waitFor({ state: "visible" });
+  await mobileMenu.click();
+  assert.equal(await page.locator("body").evaluate((body) => body.classList.contains("docs-drawer-open")), true);
+  const mobileSearch = page.getByRole("searchbox", { name: "Search report" });
+  await mobileSearch.fill("adversarial domains");
+  await page.locator(".docs-search-results a", { hasText: "13.3 Data Sources" }).waitFor();
+  await mobileSearch.fill("");
+  await page.getByRole("banner").getByRole("button", { name: "Close report navigation" }).click();
+  assert.equal(await page.locator("body").evaluate((body) => body.classList.contains("docs-drawer-open")), false);
+
+  assert.deepEqual(browserErrors, []);
+  browserErrors.length = 0;
+  response = await page.goto(`${baseUrl}/route-that-does-not-exist/`, { waitUntil: "networkidle" });
+  assert.equal(response?.status(), 404);
+  await page.getByRole("heading", { level: 1, name: "Page not found" }).waitFor();
+  assert.equal(await page.locator('meta[name="robots"]').getAttribute("content"), "noindex");
+  await assertNoHorizontalOverflow(page, "mobile 404");
+
+  assert.ok(browserErrors.length <= 1 && browserErrors.every((message) => message.includes("status of 404")), JSON.stringify(browserErrors));
+  console.log("Browser smoke passed: search, direct routes, responsive layouts, navigation, images, video contract, metadata, and 404 behavior.");
+} finally {
+  await browser.close();
+  await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+}

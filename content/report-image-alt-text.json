@@ -1,0 +1,175 @@
+{
+  "schemaVersion": 1,
+  "images": {
+    "58e79726da02b9349d9f45d5e62a592a67fb9f9e2af42333d5c68ab2edc44b9e": {
+      "alt": "Screenshot of Terra validator documentation explaining validator responsibilities, staking risks, and operation of validator infrastructure.",
+      "reviewed": true,
+      "sourceFilename": "13.1.2.png"
+    },
+    "439ef0ed07a0613b95f2984f4f96312eda2d5a88cff2f6119ce4fc4f0a2f982c": {
+      "alt": "Terra Classic public network endpoints page listing LCD and FCD service URLs and its no-SLA warning.",
+      "reviewed": true,
+      "sourceFilename": "4.1.3 - 1.png"
+    },
+    "e1ea568bd8b93437784544a02cd6abb5ad40dd335e9cef47a32026732edef327": {
+      "alt": "Validator.info Terra Classic Blocks dashboard showing total blocks, average block interval, TPS, and recent blocks.",
+      "reviewed": true,
+      "sourceFilename": "4.1.5 - 1.png"
+    },
+    "4ab30b8f253983d0870753fa87fcf0bf502c670f1d00e98c651bf87d335e2834": {
+      "alt": "Validator.info governance table filtered to Terra Classic software upgrade proposals and their outcomes.",
+      "reviewed": true,
+      "sourceFilename": "4.1.6 - 1.png"
+    },
+    "876dc5829bd842bcd4f9ff4e7834b402d284bc1747bdba3428d7a8903af48b32": {
+      "alt": "Validator.info Terra Classic validator-set tabs showing 100 active, 11 inactive, and 566 jailed validators.",
+      "reviewed": true,
+      "sourceFilename": "5.1.6.png"
+    },
+    "3c6cdbd00928b174de4074ef4a2fcb7316d3feaaa1e588a72fbb3b95fcec8aff": {
+      "alt": "StakeBin Nakamoto Index line chart for Terra Classic from March 2023 to January 2026.",
+      "reviewed": true,
+      "sourceFilename": "5.2.2.png"
+    },
+    "bd38093cc85cce24c8d01a1fbac83eb5f1cf73e09bd07707746cabf6ea515fa6": {
+      "alt": "Validator.info Terra Classic validator ranking table with stake, voting power, delegators, and votes.",
+      "reviewed": true,
+      "sourceFilename": "5.2.3.png"
+    },
+    "db454d57e5ab51d510bb082a8ba56c2c5372e5c11269ecf79b2601a7f0a52e77": {
+      "alt": "Governance participation dashboard with validator participation metrics, non-participation distribution, and top-ten participation.",
+      "reviewed": true,
+      "sourceFilename": "5.2.5.png"
+    },
+    "56fcde04a59be882b7d9c01abad7129604966e8af3d158740d6ed7cba9942702": {
+      "alt": "Bar chart showing the distribution of validator non-participation rates across governance proposals.",
+      "reviewed": true,
+      "sourceFilename": "5.3.4.png"
+    },
+    "9c1f42461f35e53a1559c103d28f4cc4f4c3b14deb0601ffa44c27498270cca8": {
+      "alt": "Governance participation summary showing average validator votes, skipped proposals, wallet participation, and missed-vote shares.",
+      "reviewed": true,
+      "sourceFilename": "5.3.8.png"
+    },
+    "fba65a322eea4913f8571102a6369f1adb08f8b6994cb611efc70e46b0615651": {
+      "alt": "Active validator table comparing voting power, delegators, monthly income, and governance voting behavior.",
+      "reviewed": true,
+      "sourceFilename": "5.4.4..png"
+    },
+    "967ffdf29207eaf918323ec43a145fcf171fc7c54a91aa05a5fe1f1c7eda3784": {
+      "alt": "Terra Classic supply dashboard with LUNC and USTC total and market supply charts plus a market-cap inset.",
+      "reviewed": true,
+      "sourceFilename": "6.1.3.png"
+    },
+    "18e1a8e27118da1cbde76c801ec136f0dc929f368b5d1b12f27e0e6f92fa576e": {
+      "alt": "CoinMarketCap summary cards comparing LUNC and USTC prices, market caps, volumes, and supplies.",
+      "reviewed": true,
+      "sourceFilename": "6.1.5.png"
+    },
+    "b6fc4c7eb0afcc015e8dfbfb141072364a9a69fa2c4ec0cc88a6b2a568dc3147": {
+      "alt": "Grid of 21 Terra Classic fiat-denominated asset concepts, from Australian dollar and euro to Asian currencies and SDR.",
+      "reviewed": true,
+      "sourceFilename": "6.1.6..png"
+    },
+    "2996438049b602f408b65cf9d593de0adb944e2bf7767df8b5b1e91886e60f65": {
+      "alt": "Cumulative Total LUNC Classic Burned chart showing a large step increase in 2022 and subsequent growth.",
+      "reviewed": true,
+      "sourceFilename": "6.2.2.png"
+    },
+    "953bbb7a4e2a6f809f75e2112be2b299765f25ecf0fca1e1e666903c24483d57": {
+      "alt": "CoinMarketCap LUNC price chart from 2022 to early 2026.",
+      "reviewed": true,
+      "sourceFilename": "6.2.8.3.png"
+    },
+    "89a717324902283731f12c5d082e40e1d63699a8e11fc738a40f73637b9e0608": {
+      "alt": "Active wallets per month line chart showing a sharp 2022 peak and a long decline through January 2026.",
+      "reviewed": true,
+      "sourceFilename": "6.2.8.5.png"
+    },
+    "16e4e8da0f4f8cd488f40a1a4b17b741f3a86ccb8f8c317ed69895b200f3aaf6": {
+      "alt": "CoinMarketCap Terra Classic markets table listing exchanges, LUNC pairs, prices, volumes, and liquidity.",
+      "reviewed": true,
+      "sourceFilename": "6.3.10. - 1.png"
+    },
+    "fd0ee4d545ca96b5be6980c7df6f495315114b4f51e26eb0d2a829684c220c44": {
+      "alt": "DeFiLlama Terra Classic chain dashboard showing TVL, stablecoin market cap, fees, volume, and protocols.",
+      "reviewed": true,
+      "sourceFilename": "6.3.2. -1.png"
+    },
+    "cf76861b911fc9dd32f3275663c9a607c1372923b1918939402e85fbb1cbe549": {
+      "alt": "Active wallets per month line chart from March 2023 to January 2026, with recurring spikes and a declining trend.",
+      "reviewed": true,
+      "sourceFilename": "6.3.3.1. - 1.png"
+    },
+    "ebeacdf0812f54a63d45fa610fd47404e29ba3755ec822c38887bfac11a3910e": {
+      "alt": "Quarterly summary table of average active wallets, quarter-over-quarter change, and best and worst months from 2022 Q2 to 2026 Q1.",
+      "reviewed": true,
+      "sourceFilename": "6.3.3.4. - 1.png"
+    },
+    "4488ef505082fe54c926fef8e95125a53cb077c7f9bed0e5f6ee2ae273252bd8": {
+      "alt": "Threshold and Milestone Tracker table showing when monthly active wallets fell below 50,000 and 25,000.",
+      "reviewed": true,
+      "sourceFilename": "6.3.3.5. - 1.png"
+    },
+    "21e9672e20cec0a657bca8d7aeed28339dbc09917454f5e672999b8737b70323": {
+      "alt": "Map of Zones Terra Classic dashboard with activity, token supply, staking, infrastructure, and IBC volume panels.",
+      "reviewed": true,
+      "sourceFilename": "6.3.4. - 1.png"
+    },
+    "e620fb4015e1c884b2fbd9430d32840558aa3da5035c5af77afc9621ac79066d": {
+      "alt": "IBC volume time-series chart with one pronounced spike and smaller later peaks.",
+      "reviewed": true,
+      "sourceFilename": "6.3.5. - 1.png"
+    },
+    "bf1512faae5970b1f9c51a6712cda928148be1aa8cdade292d3aeb553bda42b8": {
+      "alt": "Vyntrex DEX volume chart comparing Terra Classic decentralized exchanges over time.",
+      "reviewed": true,
+      "sourceFilename": "6.3.6. - 1.png"
+    },
+    "6a92144e14169ac3e6f933ef4b74c07354c79a6a9fc4ce881e02aaae55a61ce9": {
+      "alt": "Google Trends interest-over-time chart comparing Terra Classic, LUNC, and USTC over a five-year range.",
+      "reviewed": true,
+      "sourceFilename": "6.3.7.2. - 1.png"
+    },
+    "e8676bea8f5308194416b3d51b48cdc6b838027e9d8bfb122b431c86051c9ab5": {
+      "alt": "Google Trends interest-over-time chart comparing Terra Classic, LUNC, and USTC over a shorter recent period.",
+      "reviewed": true,
+      "sourceFilename": "6.3.7.2. - 2.png"
+    },
+    "455f1d4599694611769a49fa61ac1ef491abc68eaee0d0d9e89f7bbcfe344fb4": {
+      "alt": "CoinMarketCap table of the most viewed cryptocurrencies, including Terra Classic, with prices and performance changes.",
+      "reviewed": true,
+      "sourceFilename": "6.3.7.3. - 1.png"
+    },
+    "2012a9c62e3c2f5a8faf883c838ef7d221b6f0579d8bbc098408aab78fee4b69": {
+      "alt": "DeFiLlama protocol rankings table with TerraSwap, GarudaSwap, Loop Finance, Eris Protocol, and other Terra Classic protocols.",
+      "reviewed": true,
+      "sourceFilename": "6.3.8. - 1.png"
+    },
+    "e5e0b971ac31843122e5812de62b8264c31a7eab4b0c4fe9cc9aac973f7f0a6f": {
+      "alt": "CoinMarketCap Terra Classic markets table with exchange pairs, spot prices, volumes, and liquidity.",
+      "reviewed": true,
+      "sourceFilename": "6.3.9. - 1.png"
+    },
+    "b574ee1e0c66c4b46874c88618991ff2a2d66749c15a826b5481b026bbdba6ba": {
+      "alt": "Community Pool Balance chart alongside a Terra Classic Nakamoto Index inset.",
+      "reviewed": true,
+      "sourceFilename": "6.6.2. - 1.png"
+    },
+    "fca8b44901f9d1e9706983b8faf0b66a13b230c188ba7a4bb28985c0eaa75f85": {
+      "alt": "Oracle Pool Balance chart showing declining LUNC and USTC balances over time.",
+      "reviewed": true,
+      "sourceFilename": "6.6.4. - 1.png"
+    },
+    "45cbfccda9cc304546b059ac19fc73ba0bcb166d015e0e7d27534c38e1b2e8e6": {
+      "alt": "Validator.info Terra Classic dashboard showing software version, staking APR, block height, and oracle-vote status.",
+      "reviewed": true,
+      "sourceFilename": "6.6.5. - 1.png"
+    },
+    "eb47416e70a079a2c36fb7e7d6d979c0d378ded61799cc54427bd6351fbd378c": {
+      "alt": "Validator.info validator table comparing stake, voting power, delegators, fees, and governance votes.",
+      "reviewed": true,
+      "sourceFilename": "6.6.5. - 2.png"
+    }
+  }
+}

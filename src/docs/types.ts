@@ -1,12 +1,12 @@
-export type DocsHeading = {
+export type ReportHeading = {
   depth: number;
   title: string;
   id: string;
 };
 
-export type DocsStatus = "draft" | "reviewed";
+export type ReportStatus = "reviewed";
 
-export type DocsPage = {
+export type ReportPage = {
   slug: string;
   path: string;
   sourceFile: string;
@@ -18,66 +18,70 @@ export type DocsPage = {
   navOrder: number;
   title: string;
   description: string;
-  status: DocsStatus;
+  status: ReportStatus;
   reviewed: boolean;
-  sourceTitle: string;
-  sourceSite: string;
-  sourceRepo: string;
-  sourceCommit: string;
-  sourcePath: string;
-  sourceDate: string;
-  tocDepth: number | null;
-  headings: DocsHeading[];
+  sectionOrder: number;
+  articleOrder: number;
+  sourceUrl: string;
+  featurebaseArticleId: string;
+  sourceCreatedAt: string;
+  sourceUpdatedAt: string;
+  importedAt: string;
+  sourceBodySha256: string;
+  contentSha256: string;
+  tocDepth: number;
+  headings: ReportHeading[];
   body: string;
   previousSlug: string | null;
   nextSlug: string | null;
 };
 
-export type SearchEntry = {
+export type ReportSearchEntry = {
   slug: string;
   path: string;
   title: string;
   description: string;
   group: string;
+  headings: string;
   text: string;
 };
 
-export type DocsNavGroup = {
+export type ReportNavGroup = {
   label: string;
-  items: DocsNavItem[];
+  items: ReportNavItem[];
 };
 
-export type DocsNavPageItem = {
+export type ReportNavPageItem = {
   type: "page";
-  page: DocsPage;
-  children: DocsNavItem[];
+  page: ReportPage;
+  children: ReportNavItem[];
 };
 
-export type DocsNavLabelItem = {
+export type ReportNavLabelItem = {
   type: "label";
   id: string;
   title: string;
-  children: DocsNavItem[];
+  children: ReportNavItem[];
 };
 
-export type DocsNavItem = DocsNavPageItem | DocsNavLabelItem;
+export type ReportNavItem = ReportNavPageItem | ReportNavLabelItem;
 
-export type DocsNavBlueprintPageItem = {
+export type ReportNavBlueprintPageItem = {
   type: "page";
   slug: string;
-  children: DocsNavBlueprintItem[];
+  children: ReportNavBlueprintItem[];
 };
 
-export type DocsNavBlueprintLabelItem = {
+export type ReportNavBlueprintLabelItem = {
   type: "label";
   id: string;
   title: string;
-  children: DocsNavBlueprintItem[];
+  children: ReportNavBlueprintItem[];
 };
 
-export type DocsNavBlueprintItem = DocsNavBlueprintPageItem | DocsNavBlueprintLabelItem;
+export type ReportNavBlueprintItem = ReportNavBlueprintPageItem | ReportNavBlueprintLabelItem;
 
-export type DocsNavBlueprintGroup = {
+export type ReportNavBlueprintGroup = {
   label: string;
-  items: DocsNavBlueprintItem[];
+  items: ReportNavBlueprintItem[];
 };

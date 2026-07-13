@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
-import { DocsShell } from "./components/docs/DocsShell";
-import { DocsPage } from "./components/docs/DocsPage";
+import { ReportShell } from "./components/report/ReportShell";
+import { ReportPage } from "./components/report/ReportPage";
 import { findPageByPath, pagePath } from "./docs/routing";
-import type { DocsPage as DocsPageType } from "./docs/types";
+import type { ReportPage as ReportPageType } from "./docs/types";
 
-const SITE_URL = "https://docs.terra-classic.money";
-const TITLE_SUFFIX = "Independent Documentation for Terra Classic, LUNC & USTC";
-const NOT_FOUND_TITLE = `Page not found - ${TITLE_SUFFIX}`;
-const NOT_FOUND_DESCRIPTION = "The requested Terra Classic Docs page could not be found. Use search or return to the documentation start page.";
+const SITE_URL = "https://report.terra-classic.money";
+const SITE_NAME = "Terra Classic Four Years After: State of the Chain Report (2022–2026)";
+const NOT_FOUND_TITLE = `Page not found - ${SITE_NAME}`;
+const NOT_FOUND_DESCRIPTION = "The requested Terra Classic Report page could not be found. Search the report or return to its overview.";
 
 function currentPage() {
   return findPageByPath(window.location.pathname);
@@ -44,7 +44,7 @@ function NotFoundPage() {
   return (
     <div className="docs-not-found">
       <nav className="docs-breadcrumbs" aria-label="Breadcrumbs">
-        <a href="/">Docs</a>
+        <a href="/">Report</a>
         <span>
           <span aria-hidden="true">/</span>
           <span>Page not found</span>
@@ -55,12 +55,12 @@ function NotFoundPage() {
         <span className="docs-error-code">404</span>
         <h1>Page not found</h1>
         <p>
-          The docs page you requested does not exist or may have moved. Search the documentation from the sidebar, return to the start page, or review the main Terra Classic website.
+          The report page you requested does not exist. Search the report from the sidebar, return to the overview, or visit the main Terra Classic website.
         </p>
       </header>
 
       <div className="docs-not-found-actions" aria-label="404 page actions">
-        <a className="docs-action-link docs-action-link--primary" href="/">Go to docs start</a>
+        <a className="docs-action-link docs-action-link--primary" href="/">Go to report overview</a>
         <a className="docs-action-link" href="https://terra-classic.money/">Back to Terra-Classic.money</a>
       </div>
     </div>
@@ -68,7 +68,7 @@ function NotFoundPage() {
 }
 
 export function App() {
-  const [page, setPage] = useState<DocsPageType | null>(currentPage);
+  const [page, setPage] = useState<ReportPageType | null>(currentPage);
 
   useEffect(() => {
     const onPopState = () => setPage(currentPage());
@@ -114,7 +114,7 @@ export function App() {
     }
 
     setRobotsNoIndex(false);
-    const title = `${page.title} - ${TITLE_SUFFIX}`;
+    const title = page.slug === "start" ? SITE_NAME : `${page.title} - ${SITE_NAME}`;
     const canonicalUrl = absolutePageUrl(page.slug);
 
     document.title = title;
@@ -128,8 +128,8 @@ export function App() {
   }, [page]);
 
   return (
-    <DocsShell activePage={page}>
-      {page ? <DocsPage page={page} /> : <NotFoundPage />}
-    </DocsShell>
+    <ReportShell activePage={page}>
+      {page ? <ReportPage page={page} /> : <NotFoundPage />}
+    </ReportShell>
   );
 }
