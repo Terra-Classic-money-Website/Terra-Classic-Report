@@ -7,6 +7,9 @@ const manifestPath = path.join(root, "src/docs/generated/reportManifest.ts");
 const siteUrl = "https://report.terra-classic.money";
 const notFoundTitle = "Page not found - Terra Classic Four Years After: State of the Chain Report (2022–2026)";
 const reportTitle = "Terra Classic Four Years After: State of the Chain Report (2022–2026)";
+const ogImageFile = "terraclassic-report-ogimage.png";
+const ogImageUrl = `${siteUrl}/assets/${ogImageFile}`;
+const ogImageAlt = "Terra Classic Four Years After report cover in white type between blue and gold spherical forms on a dark background.";
 const warningArtifactBytes = 750 * 1024 * 1024;
 const hardArtifactBytes = 950 * 1024 * 1024;
 
@@ -34,6 +37,67 @@ function extractCanonical(html) {
 
 function extractTitle(html) {
   return html.match(/<title>([\s\S]*?)<\/title>/)?.[1]?.replaceAll("&amp;", "&") ?? null;
+}
+
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll("\"", "&quot;");
+}
+
+function metaContent(html, attribute, name) {
+  const escapedName = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return html.match(new RegExp(`<meta ${attribute}="${escapedName}" content="([^"]*)" \\/>`))?.[1] ?? null;
+}
+
+function pngDimensions(filePath) {
+  const source = fs.readFileSync(filePath);
+  const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+  if (source.length < 24 || !source.subarray(0, 8).equals(signature)) fail(`${ogImageFile} is not a valid PNG.`);
+  return { width: source.readUInt32BE(16), height: source.readUInt32BE(20) };
+}
+
+function validateSocialMetadata(html, label) {
+  const expectations = [
+    ["property", "og:type", "website"],
+    ["property", "og:site_name", "Terra Classic Report"],
+    ["property", "og:locale", "en_US"],
+    ["property", "og:image", ogImageUrl],
+    ["property", "og:image:secure_url", ogImageUrl],
+    ["property", "og:image:type", "image/png"],
+    ["property", "og:image:width", "1200"],
+    ["property", "og:image:height", "630"],
+    ["property", "og:image:alt", ogImageAlt],
+    ["name", "twitter:card", "summary_large_image"],
+    ["name", "twitter:image", ogImageUrl],
+    ["name", "twitter:image:alt", ogImageAlt],
+  ];
+
+  for (const [attribute, name, expected] of expectations) {
+    const actual = metaContent(html, attribute, name);
+    if (actual !== expected) fail(`${label} ${name} mismatch. Expected ${expected}, found ${actual}.`);
+  }
+}
+
+function validatePageIdentityMetadata(html, page, label) {
+  const title = escapeHtml(page.slug === "start" ? reportTitle : `${page.title} - ${reportTitle}`);
+  const description = escapeHtml(page.description);
+  const url = absoluteUrl(canonicalPath(page));
+  const expectations = [
+    ["name", "description", description],
+    ["property", "og:title", title],
+    ["property", "og:description", description],
+    ["property", "og:url", url],
+    ["name", "twitter:title", title],
+    ["name", "twitter:description", description],
+  ];
+
+  for (const [attribute, name, expected] of expectations) {
+    const actual = metaContent(html, attribute, name);
+    if (actual !== expected) fail(`${label} ${name} mismatch. Expected ${expected}, found ${actual}.`);
+  }
 }
 
 function listFiles(dir) {
@@ -82,14 +146,26 @@ const rootHtml = read(path.join(dist, "index.html"));
 const rootCanonical = extractCanonical(rootHtml);
 if (rootCanonical !== absoluteUrl("/")) fail(`root canonical mismatch: ${rootCanonical}`);
 if (extractTitle(rootHtml) !== reportTitle) fail("root title does not match the report title.");
-if (!rootHtml.includes('property="og:image" content="https://report.terra-classic.money/assets/terra-classic-report-ogimage.png"')) {
-  fail("root Open Graph image is missing or incorrect.");
+const rootPage = pages.find((page) => page.slug === "start");
+if (!rootPage) fail("report overview is missing from the generated manifest.");
+validatePageIdentityMetadata(rootHtml, rootPage, "root");
+validateSocialMetadata(rootHtml, "root");
+const ogImagePath = path.join(dist, "assets", ogImageFile);
+if (!fs.existsSync(ogImagePath)) fail(`${ogImageFile} is missing from the published assets.`);
+const ogImageDimensions = pngDimensions(ogImagePath);
+if (ogImageDimensions.width !== 1200 || ogImageDimensions.height !== 630) {
+  fail(`${ogImageFile} must be 1200x630, found ${ogImageDimensions.width}x${ogImageDimensions.height}.`);
 }
 const structuredDataMatch = rootHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
 if (!structuredDataMatch) fail("report structured data is missing.");
 try {
   const structuredData = JSON.parse(structuredDataMatch[1]);
-  if (structuredData["@type"] !== "Report" || structuredData.name !== reportTitle || structuredData.url !== absoluteUrl("/")) {
+  if (
+    structuredData["@type"] !== "Report"
+    || structuredData.name !== reportTitle
+    || structuredData.url !== absoluteUrl("/")
+    || structuredData.image !== ogImageUrl
+  ) {
     fail("report structured data identity is incorrect.");
   }
 } catch (error) {
@@ -108,17 +184,22 @@ for (const page of pages.filter((candidate) => candidate.slug !== "start")) {
   const routeHtmlPath = path.join(dist, page.slug, "index.html");
   if (!fs.existsSync(routeHtmlPath)) fail(`static route HTML missing for ${page.slug}.`);
 
-  const canonical = extractCanonical(read(routeHtmlPath));
+  const routeHtml = read(routeHtmlPath);
+  const canonical = extractCanonical(routeHtml);
   const expectedCanonical = absoluteUrl(canonicalPath(page));
   if (canonical !== expectedCanonical) {
     fail(`${page.slug} canonical mismatch. Expected ${expectedCanonical}, found ${canonical}.`);
   }
+  validatePageIdentityMetadata(routeHtml, page, page.slug);
+  validateSocialMetadata(routeHtml, page.slug);
 }
 
 const cname = read(path.join(dist, "CNAME")).trim();
 if (cname !== "report.terra-classic.money") fail("CNAME does not match report.terra-classic.money.");
 if (fs.existsSync(path.join(dist, "start"))) fail("legacy /start/ static route must not exist.");
 if (fs.existsSync(path.join(dist, "assets/docs-terra-classic-money-ogimage.png"))) fail("legacy Docs Open Graph image remains in dist.");
+if (fs.existsSync(path.join(dist, "assets/terra-classic-report-ogimage.png"))) fail("superseded report Open Graph PNG remains in dist.");
+if (fs.existsSync(path.join(dist, "assets/terra-classic-report-ogimage.svg"))) fail("superseded report Open Graph SVG remains in dist.");
 
 const distFiles = listFiles(dist);
 const artifactBytes = distFiles.reduce((total, filePath) => total + fs.statSync(filePath).size, 0);
