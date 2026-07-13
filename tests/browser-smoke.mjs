@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
-import { chromium } from "playwright";
+import { chromium, webkit } from "playwright";
+import { createServer as createViteServer } from "vite";
 
 const root = process.cwd();
 const dist = path.join(root, "dist");
@@ -82,6 +83,26 @@ async function assertNoHorizontalOverflow(page, label) {
     scrollWidth: document.documentElement.scrollWidth,
   }));
   assert.ok(dimensions.scrollWidth <= dimensions.clientWidth + 1, `${label} has horizontal overflow: ${JSON.stringify(dimensions)}`);
+}
+
+async function assertHashTargetPosition(page, href, label) {
+  assert.ok(href?.startsWith("#"), `${label} does not have a valid hash href.`);
+  const id = href.slice(1);
+  await page.waitForFunction(({ targetId, expectedTop }) => {
+    const target = document.getElementById(targetId);
+    return target && Math.abs(target.getBoundingClientRect().top - expectedTop) <= 2;
+  }, { targetId: id, expectedTop: 24 });
+
+  const position = await page.evaluate((targetId) => {
+    const target = document.getElementById(targetId);
+    return {
+      hash: window.location.hash,
+      runway: getComputedStyle(document.documentElement).getPropertyValue("--docs-hash-scroll-runway").trim(),
+      top: target?.getBoundingClientRect().top,
+    };
+  }, id);
+  assert.equal(position.hash, href, `${label} did not preserve its URL hash.`);
+  assert.ok(position.top !== undefined && Math.abs(position.top - 24) <= 2, `${label} stopped at ${position.top}px instead of 24px.`);
 }
 
 async function assertShellGeometry(page, mode) {
@@ -193,6 +214,7 @@ try {
   await firstTocLink.click();
   assert.equal(new URL(page.url()).hash, firstTocHref);
   assert.equal(await page.locator(`[id="${firstTocHref.slice(1)}"]`).count(), 1);
+  await assertHashTargetPosition(page, firstTocHref, "Network overview TOC navigation");
   assert.equal(await page.locator(".docs-markdown img").count(), 3);
   const firstImage = page.locator(".docs-markdown img").first();
   await firstImage.scrollIntoViewIfNeeded();
@@ -221,6 +243,79 @@ try {
   assert.equal(await externalSourceLink.getAttribute("rel"), "noopener noreferrer");
   assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), "https://report.terra-classic.money/04-protocol-network-health/network-overview/");
   await assertNoHorizontalOverflow(page, "wide article");
+
+  const letterRoute = "/01-front-matter/letter-to-readers/";
+  response = await page.goto(`${baseUrl}${letterRoute}`, { waitUntil: "networkidle" });
+  assert.equal(response?.status(), 200);
+  const letterTocLinks = page.locator(".docs-toc a");
+  const firstLetterHref = await letterTocLinks.first().getAttribute("href");
+  const lastLetterHref = await letterTocLinks.last().getAttribute("href");
+  assert.ok(firstLetterHref && lastLetterHref);
+
+  await letterTocLinks.last().click();
+  await assertHashTargetPosition(page, lastLetterHref, "Final Letter to Readers TOC entry");
+  assert.notEqual(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--docs-hash-scroll-runway").trim()), "");
+
+  await letterTocLinks.first().click();
+  await assertHashTargetPosition(page, firstLetterHref, "First Letter to Readers TOC entry");
+  await page.goBack();
+  await assertHashTargetPosition(page, lastLetterHref, "Browser history hash navigation");
+
+  await page.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
+  response = await page.goto(`${baseUrl}${letterRoute}${lastLetterHref}`, { waitUntil: "networkidle" });
+  assert.equal(response?.status(), 200);
+  await assertHashTargetPosition(page, lastLetterHref, "Direct Letter to Readers hash URL");
+  await assertNoHorizontalOverflow(page, "hash-aligned article");
+
+  const webkitBrowser = await webkit.launch({ headless: true });
+  const webkitPage = await webkitBrowser.newPage({ viewport: { width: 1600, height: 1000 } });
+  const webkitErrors = [];
+  webkitPage.on("pageerror", (error) => webkitErrors.push(error.message));
+  try {
+    response = await webkitPage.goto(`${baseUrl}${letterRoute}`, { waitUntil: "networkidle" });
+    assert.equal(response?.status(), 200);
+    const webkitLastTocLink = webkitPage.locator(".docs-toc a").last();
+    const webkitLastHref = await webkitLastTocLink.getAttribute("href");
+    assert.ok(webkitLastHref);
+    await webkitLastTocLink.evaluate((anchor) => {
+      const textNode = anchor.firstChild;
+      assertTextNode(textNode);
+      textNode.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+
+      function assertTextNode(node) {
+        if (!(node instanceof Text)) throw new Error("TOC link did not expose the Safari text-node click path.");
+      }
+    });
+    await assertHashTargetPosition(webkitPage, webkitLastHref, "Safari/WebKit text-node TOC navigation");
+    assert.deepEqual(webkitErrors, []);
+
+    const viteServer = await createViteServer({
+      root,
+      logLevel: "silent",
+      server: { host: "127.0.0.1", port: 0 },
+    });
+    try {
+      await viteServer.listen();
+      const address = viteServer.httpServer?.address();
+      assert.ok(address && typeof address !== "string");
+      const devPage = await webkitBrowser.newPage({ viewport: { width: 1600, height: 1000 } });
+      const devErrors = [];
+      devPage.on("pageerror", (error) => devErrors.push(error.message));
+      response = await devPage.goto(`http://127.0.0.1:${address.port}${letterRoute}`, { waitUntil: "networkidle" });
+      assert.equal(response?.status(), 200);
+      const developmentHeadingContract = await devPage.evaluate(() => ({
+        headingIds: [...document.querySelectorAll(".docs-markdown h2, .docs-markdown h3, .docs-markdown h4, .docs-markdown h5, .docs-markdown h6")].map((heading) => heading.id),
+        tocIds: [...document.querySelectorAll(".docs-toc a")].map((anchor) => anchor.hash.slice(1)),
+      }));
+      assert.deepEqual(developmentHeadingContract.headingIds, developmentHeadingContract.tocIds);
+      assert.deepEqual(devErrors, []);
+      await devPage.close();
+    } finally {
+      await viteServer.close();
+    }
+  } finally {
+    await webkitBrowser.close();
+  }
 
   const articleById = new Map(importManifest.articles.map((article) => [article.featurebaseArticleId, article]));
   for (const placement of importManifest.videos.placements) {
@@ -303,7 +398,7 @@ try {
   await assertNoHorizontalOverflow(page, "mobile 404");
 
   assert.ok(browserErrors.length <= 1 && browserErrors.every((message) => message.includes("status of 404")), JSON.stringify(browserErrors));
-  console.log("Browser smoke passed: search, direct routes, responsive layouts, navigation, images, video contract, metadata, and 404 behavior.");
+  console.log("Browser smoke passed: Chromium production coverage plus Safari/WebKit hash navigation and development-render heading IDs.");
 } finally {
   await browser.close();
   await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));

@@ -13,7 +13,7 @@ export function ReportPage({ page }: { page: ReportPageType }) {
         <p>{page.description}</p>
       </header>
 
-      <MarkdownContent markdown={page.body} />
+      <MarkdownContent headings={page.headings} markdown={page.body} />
 
       <footer className="docs-page-footer">
         <nav className="docs-page-neighbors" aria-label="Previous and next pages">

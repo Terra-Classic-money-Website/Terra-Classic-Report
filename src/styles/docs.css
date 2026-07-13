@@ -3,6 +3,12 @@
   background: var(--color-white);
 }
 
+.docs-app::after {
+  content: "";
+  display: block;
+  height: var(--docs-hash-scroll-runway, 0);
+}
+
 .docs-mobile-topbar { display: none; }
 
 .docs-drawer-backdrop { display: none; }

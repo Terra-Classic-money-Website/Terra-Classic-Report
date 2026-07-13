@@ -1,7 +1,7 @@
 import { Children, isValidElement, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { slugify } from "./text";
+import type { ReportHeading } from "./types";
 
 type VideoBlock = {
   type: "video";
@@ -13,6 +13,20 @@ type VideoBlock = {
 type MarkdownBlock = {
   type: "markdown";
   content: string;
+};
+
+type PlannedMarkdownBlock = MarkdownBlock & {
+  headingIdsByLine: ReadonlyMap<number, string>;
+};
+
+type MarkdownHeadingProps = ComponentPropsWithoutRef<"h2"> & {
+  node?: {
+    position?: {
+      start?: {
+        line?: number;
+      };
+    };
+  };
 };
 
 function childText(children: ReactNode): string {
@@ -42,6 +56,31 @@ function splitVideoBlocks(markdown: string): Array<VideoBlock | MarkdownBlock> {
   return blocks;
 }
 
+function planMarkdownBlocks(markdown: string, headings: ReportHeading[]): Array<VideoBlock | PlannedMarkdownBlock> {
+  let headingIndex = 0;
+
+  const blocks = splitVideoBlocks(markdown).map((block) => {
+    if (block.type === "video") return block;
+
+    const headingIdsByLine = new Map<number, string>();
+    block.content.split(/\r?\n/).forEach((line, lineIndex) => {
+      if (!/^#{2,6}\s+/.test(line)) return;
+      const heading = headings[headingIndex];
+      if (!heading) throw new Error(`Missing canonical heading data for markdown line ${lineIndex + 1}.`);
+      headingIdsByLine.set(lineIndex + 1, heading.id);
+      headingIndex += 1;
+    });
+
+    return { ...block, headingIdsByLine };
+  });
+
+  if (headingIndex !== headings.length) {
+    throw new Error(`Canonical heading data contains ${headings.length - headingIndex} unmatched entries.`);
+  }
+
+  return blocks;
+}
+
 function ReportVideo({ src, poster, title }: Omit<VideoBlock, "type">) {
   return (
     <figure className="report-video">
@@ -53,16 +92,14 @@ function ReportVideo({ src, poster, title }: Omit<VideoBlock, "type">) {
   );
 }
 
-export function MarkdownContent({ markdown }: { markdown: string }) {
-  const headingCounts = new Map<string, number>();
+function markdownComponents(headingIdsByLine: ReadonlyMap<number, string>): Components {
   const heading = (depth: 2 | 3 | 4 | 5 | 6) => {
     const Heading = (`h${depth}`) as "h2" | "h3" | "h4" | "h5" | "h6";
-    return function MarkdownHeading({ children, ...props }: ComponentPropsWithoutRef<"h2">) {
+    return function MarkdownHeading({ children, node, ...props }: MarkdownHeadingProps) {
       const text = childText(children);
-      const base = slugify(text);
-      const count = headingCounts.get(base) ?? 0;
-      headingCounts.set(base, count + 1);
-      const id = count === 0 ? base : `${base}-${count + 1}`;
+      const line = node?.position?.start?.line;
+      const id = line === undefined ? undefined : headingIdsByLine.get(line);
+      if (!id) throw new Error(`Missing canonical heading ID for "${text}".`);
       return (
         <Heading {...props} id={id}>
           <a href={`#${id}`} className="heading-anchor" aria-label={`Link to ${text}`}>
@@ -74,7 +111,7 @@ export function MarkdownContent({ markdown }: { markdown: string }) {
     };
   };
 
-  const components: Components = {
+  return {
     h2: heading(2),
     h3: heading(3),
     h4: heading(4),
@@ -114,14 +151,18 @@ export function MarkdownContent({ markdown }: { markdown: string }) {
       );
     },
   };
+}
+
+export function MarkdownContent({ markdown, headings }: { markdown: string; headings: ReportHeading[] }) {
+  const blocks = planMarkdownBlocks(markdown, headings);
 
   return (
     <div className="docs-markdown">
-      {splitVideoBlocks(markdown).map((block, index) => (
+      {blocks.map((block, index) => (
         block.type === "video"
           ? <ReportVideo key={`video-${block.src}`} src={block.src} poster={block.poster} title={block.title} />
           : (
-            <ReactMarkdown components={components} key={`markdown-${index}`} remarkPlugins={[remarkGfm]}>
+            <ReactMarkdown components={markdownComponents(block.headingIdsByLine)} key={`markdown-${index}`} remarkPlugins={[remarkGfm]}>
               {block.content}
             </ReactMarkdown>
           )

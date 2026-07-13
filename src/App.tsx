@@ -8,6 +8,8 @@ const SITE_URL = "https://report.terra-classic.money";
 const SITE_NAME = "Terra Classic Four Years After: State of the Chain Report (2022–2026)";
 const NOT_FOUND_TITLE = `Page not found - ${SITE_NAME}`;
 const NOT_FOUND_DESCRIPTION = "The requested Terra Classic Report page could not be found. Search the report or return to its overview.";
+const HASH_SCROLL_OFFSET = 24;
+const HASH_SCROLL_RUNWAY_PROPERTY = "--docs-hash-scroll-runway";
 
 function currentPage() {
   return findPageByPath(window.location.pathname);
@@ -19,6 +21,54 @@ function absolutePageUrl(slug: string) {
 
 function currentAbsoluteUrl() {
   return `${SITE_URL}${window.location.pathname}`;
+}
+
+function clearHashScrollRunway() {
+  document.documentElement.style.removeProperty(HASH_SCROLL_RUNWAY_PROPERTY);
+}
+
+function hashTarget(hash: string) {
+  if (!hash.startsWith("#") || hash.length === 1) return null;
+
+  try {
+    return document.getElementById(decodeURIComponent(hash.slice(1)));
+  } catch {
+    return null;
+  }
+}
+
+function scrollToHash(hash: string, behavior: ScrollBehavior = "auto") {
+  clearHashScrollRunway();
+  const target = hashTarget(hash);
+  if (!target) return;
+
+  const targetTop = target.getBoundingClientRect().top + window.scrollY;
+  const scrollTop = Math.max(0, targetTop - HASH_SCROLL_OFFSET);
+  const maximumScrollTop = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  const requiredRunway = Math.max(0, scrollTop - maximumScrollTop);
+
+  if (requiredRunway > 0) {
+    document.documentElement.style.setProperty(HASH_SCROLL_RUNWAY_PROPERTY, `${Math.ceil(requiredRunway)}px`);
+  }
+
+  window.scrollTo({ top: scrollTop, behavior });
+}
+
+function scheduleHashScroll(hash: string, behavior: ScrollBehavior = "auto") {
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => scrollToHash(hash, behavior));
+  });
+}
+
+function scrollToPageTop() {
+  clearHashScrollRunway();
+  window.scrollTo({ top: 0 });
+}
+
+function closestAnchor(target: EventTarget | null) {
+  if (target instanceof Element) return target.closest("a");
+  if (target instanceof Node) return target.parentElement?.closest("a") ?? null;
+  return null;
 }
 
 function setMetaContent(selector: string, content: string) {
@@ -71,10 +121,16 @@ export function App() {
   const [page, setPage] = useState<ReportPageType | null>(currentPage);
 
   useEffect(() => {
-    const onPopState = () => setPage(currentPage());
+    const onPopState = () => {
+      setPage(currentPage());
+      if (window.location.hash) {
+        scheduleHashScroll(window.location.hash);
+      } else {
+        scrollToPageTop();
+      }
+    };
     const onClick = (event: MouseEvent) => {
-      const target = event.target as HTMLElement | null;
-      const anchor = target?.closest("a");
+      const anchor = closestAnchor(event.target);
       if (!anchor) return;
       const url = new URL(anchor.href);
       if (url.origin !== window.location.origin) return;
@@ -85,12 +141,13 @@ export function App() {
       window.history.pushState({}, "", `${pagePath(next.slug)}${url.hash}`);
       setPage(next);
       if (url.hash) {
-        requestAnimationFrame(() => document.getElementById(url.hash.slice(1))?.scrollIntoView());
+        scheduleHashScroll(url.hash, "smooth");
       } else {
-        window.scrollTo({ top: 0 });
+        scrollToPageTop();
       }
     };
 
+    if (window.location.hash) scheduleHashScroll(window.location.hash);
     window.addEventListener("popstate", onPopState);
     document.addEventListener("click", onClick);
     return () => {
