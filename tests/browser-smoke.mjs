@@ -291,6 +291,7 @@ try {
 
     const viteServer = await createViteServer({
       root,
+      cacheDir: path.join(root, "tmp/vite-browser-smoke-cache"),
       logLevel: "silent",
       server: { host: "127.0.0.1", port: 0 },
     });
