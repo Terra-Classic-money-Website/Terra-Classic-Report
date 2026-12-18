@@ -1,18 +1,25 @@
-import { reportPages } from "./generated/reportManifest";
-import { reportNavBlueprint } from "./generated/reportNav";
-import type { ReportNavBlueprintItem, ReportNavGroup, ReportNavItem } from "./types";
+/// <reference types="vite/client" />
+import { reportNavBlueprint, routes as reportPages } from "./generated/reportNav";
+import type { ReportPage, ReportNavBlueprintItem, ReportNavGroup, ReportNavItem } from "./types";
+
+const pages = import.meta.glob<ReportPage>("/tmp/report-pages/*.json", { import: "default" });
+
+export function loadPage(pathname: string) {
+  const route = findPageByPath(pathname);
+  return route ? pages["/tmp/report-pages/" + route.navOrder + ".json"]() : Promise.resolve(null);
+}
 
 const defaultPage = reportPages.find((page) => page.slug === "start") ?? reportPages[0];
 
 export function normalizePathname(pathname: string) {
-  const decoded = decodeURIComponent(pathname);
+  let decoded;
+  try {
+    decoded = decodeURIComponent(pathname);
+  } catch {
+    return null;
+  }
   const withoutBase = decoded.replace(/^\/+|\/+$/g, "");
   return withoutBase || defaultPage.slug;
-}
-
-export function pagePath(slug: string) {
-  if (slug === "start") return "/";
-  return `/${slug.replace(/^\/+|\/+$/g, "")}/`;
 }
 
 export function findPageByPath(pathname: string) {

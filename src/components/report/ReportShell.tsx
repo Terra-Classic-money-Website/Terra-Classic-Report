@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
-import type { ReportNavItem, ReportPage } from "../../docs/types";
+import type { ReportNavItem, ReportPage, ReportSearchEntry } from "../../docs/types";
 import { reportGroups } from "../../docs/routing";
-import { searchIndex } from "../../docs/generated/searchIndex";
 
 const REPORT_LOGO = "/assets/terraclassic-report-logo.svg";
 
@@ -33,9 +32,13 @@ function Breadcrumbs({ page }: { page: ReportPage }) {
 
 function SearchBox({ onNavigate }: { onNavigate: () => void }) {
   const [query, setQuery] = useState("");
+  const [searchIndex, setSearchIndex] = useState<ReportSearchEntry[] | null>(null);
+  function prepareSearch() {
+    if (!searchIndex) void import("../../docs/generated/searchIndex").then(({ searchIndex }) => setSearchIndex(searchIndex));
+  }
   const results = useMemo(() => {
     const trimmed = query.trim().toLowerCase();
-    if (trimmed.length < 2) return [];
+    if (!searchIndex || trimmed.length < 2) return [];
     return searchIndex
       .map((entry) => {
         const title = entry.title.toLowerCase();
@@ -54,7 +57,7 @@ function SearchBox({ onNavigate }: { onNavigate: () => void }) {
       .filter((result) => result.score > 0)
       .sort((a, b) => b.score - a.score)
       .slice(0, 6);
-  }, [query]);
+  }, [query, searchIndex]);
 
   return (
     <div className="docs-search">
@@ -66,10 +69,14 @@ function SearchBox({ onNavigate }: { onNavigate: () => void }) {
           value={query}
           aria-label="Search report"
           placeholder="Search the report"
-          onChange={(event) => setQuery(event.target.value)}
+          onFocus={prepareSearch}
+          onChange={(event) => {
+            prepareSearch();
+            setQuery(event.target.value);
+          }}
         />
       </div>
-      {query.trim().length >= 2 && (
+      {searchIndex && query.trim().length >= 2 && (
         <div className="docs-search-results">
           {results.length > 0 ? results.map(({ entry }) => (
             <a href={entry.path} key={entry.slug} onClick={onNavigate}>
@@ -273,7 +280,7 @@ function ReportSidebar({
       <div className="docs-sidebar-inner">
         <div className="docs-sidebar-brand">
           <a className="docs-brand-lockup" href="/" aria-label="Terra Classic Report overview" onClick={onNavigate}>
-            <img className="docs-brand-full" src={REPORT_LOGO} alt="" />
+            <img className="docs-brand-full" src={REPORT_LOGO} width={975} height={456} alt="" />
           </a>
         </div>
 
@@ -359,7 +366,7 @@ export function ReportShell({ activePage, children }: { activePage: ReportPage |
           </button>
           <span className="docs-mobile-separator" aria-hidden="true" />
           <a className="docs-mobile-brand" href="/" onClick={closeDrawer} aria-label="Terra Classic Report overview">
-            <img src={REPORT_LOGO} alt="" />
+            <img src={REPORT_LOGO} width={975} height={456} alt="" />
           </a>
         </div>
         <a className="docs-mobile-back" href="https://terra-classic.money/">

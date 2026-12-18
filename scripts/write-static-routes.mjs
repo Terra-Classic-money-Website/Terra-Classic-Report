@@ -1,3 +1,4 @@
+import { build } from "vite";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -5,8 +6,16 @@ const root = process.cwd();
 const dist = path.join(root, "dist");
 const manifestPath = path.join(root, "src/docs/generated/reportManifest.ts");
 const indexPath = path.join(dist, "index.html");
-const siteUrl = "https://report.terra-classic.money";
-const titleSuffix = "Terra Classic Four Years After: State of the Chain Report (2022–2026)";
+
+// Bundle only the build-time renderer. GitHub Pages receives plain files.
+await build({
+  configFile: false,
+  publicDir: false,
+  logLevel: "warn",
+  esbuild: { jsx: "automatic" },
+  build: { ssr: "src/render.tsx", outDir: "tmp/report-renderer" },
+});
+const { render, structuredData, siteName: titleSuffix, siteUrl } = await import("../tmp/report-renderer/render.js");
 const notFoundTitle = `Page not found - ${titleSuffix}`;
 const notFoundDescription = "The requested Terra Classic Report page could not be found. Search the report or return to its overview.";
 
@@ -19,7 +28,11 @@ const match = manifestSource.match(/export const reportPages = ([\s\S]*?) satisf
 if (!match) throw new Error("Could not read generated report manifest.");
 
 const pages = JSON.parse(match[1]);
+const pageModules = new Map(fs.readdirSync(path.join(dist, "assets"))
+  .filter((name) => /^\d+-[\w-]+\.js$/.test(name))
+  .map((name) => [name.split("-")[0], name]));
 const html = fs.readFileSync(indexPath, "utf8");
+if (!html.includes('<div id="root"></div>')) throw new Error("Run vite build before writing routes.");
 
 function escapeHtml(value) {
   return String(value)
@@ -30,24 +43,35 @@ function escapeHtml(value) {
 }
 
 function absoluteUrl(pathname) {
-  if (pathname === "/") return `${siteUrl}/`;
   return `${siteUrl}${pathname}`;
 }
 
-function canonicalPath(page) {
-  return page.path;
-}
+function renderDocument(page) {
+  const overview = page?.slug === "start";
+  const title = escapeHtml(!page ? notFoundTitle : overview ? titleSuffix : page.title + " - " + titleSuffix);
+  const description = escapeHtml(page?.metaDescription ?? notFoundDescription);
+  const canonical = escapeHtml(absoluteUrl(page?.path ?? "/404.html"));
+  const head = [
+    '<link rel="alternate" type="text/plain" href="/llms.txt" title="Report index" />',
+    '<meta name="author" content="Dawid Skinder" />',
+  ];
+  if (page) {
+    head.push(
+      `<script type="application/ld+json">${structuredData(page)}</script>`,
+      `<link rel="alternate" type="text/markdown" href="${canonical}index.md" />`,
+    );
+    const module = pageModules.get(String(page.navOrder));
+    if (!module) throw new Error("Missing browser module for " + page.path);
+    head.push(`<link rel="modulepreload" crossorigin href="/assets/${module}" />`);
+  } else {
+    head.push('<meta name="robots" content="noindex" />');
+  }
+  const poster = page?.body.match(/^:::video src="[^"]+" poster="([^"]+)"/)?.[1];
+  if (poster) head.push(`<link rel="preload" as="image" fetchpriority="high" href="${escapeHtml(poster)}" />`);
 
-function pageTitle(page) {
-  return page.slug === "start" ? titleSuffix : `${page.title} - ${titleSuffix}`;
-}
-
-function withPageMetadata(sourceHtml, page) {
-  const title = escapeHtml(pageTitle(page));
-  const description = escapeHtml(page.description);
-  const canonical = escapeHtml(absoluteUrl(canonicalPath(page)));
-
-  return sourceHtml
+  return html
+    .replace("</head>", () => head.join("\n    ") + "\n  </head>")
+    .replace('<div id="root"></div>', () => `<div id="root">${render(page)}</div>`)
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${title}</title>`)
     .replace(/<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${description}" />`)
     .replace(/<meta property="og:title" content="[^"]*" \/>/, `<meta property="og:title" content="${title}" />`)
@@ -56,40 +80,51 @@ function withPageMetadata(sourceHtml, page) {
     .replace(/<meta name="twitter:title" content="[^"]*" \/>/, `<meta name="twitter:title" content="${title}" />`)
     .replace(/<meta name="twitter:description" content="[^"]*" \/>/, `<meta name="twitter:description" content="${description}" />`)
     .replace(/<link rel="canonical" href="[^"]*" \/>/, `<link rel="canonical" href="${canonical}" />`);
-}
-
-function withNotFoundMetadata(sourceHtml) {
-  const title = escapeHtml(notFoundTitle);
-  const description = escapeHtml(notFoundDescription);
-  const canonical = escapeHtml(absoluteUrl("/404.html"));
-  const withMetadata = sourceHtml
-    .replace(/<title>[\s\S]*?<\/title>/, `<title>${title}</title>`)
-    .replace(/<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${description}" />`)
-    .replace(/<meta property="og:title" content="[^"]*" \/>/, `<meta property="og:title" content="${title}" />`)
-    .replace(/<meta property="og:description" content="[^"]*" \/>/, `<meta property="og:description" content="${description}" />`)
-    .replace(/<meta property="og:url" content="[^"]*" \/>/, `<meta property="og:url" content="${canonical}" />`)
-    .replace(/<meta name="twitter:title" content="[^"]*" \/>/, `<meta name="twitter:title" content="${title}" />`)
-    .replace(/<meta name="twitter:description" content="[^"]*" \/>/, `<meta name="twitter:description" content="${description}" />`)
-    .replace(/<link rel="canonical" href="[^"]*" \/>/, `<link rel="canonical" href="${canonical}" />`);
-
-  if (withMetadata.includes('<meta name="robots"')) return withMetadata;
-  return withMetadata.replace("</head>", `    <meta name="robots" content="noindex" />\n  </head>`);
 }
 
 function writeTextFile(filePath, content) {
   fs.writeFileSync(filePath, `${content.trim()}\n`);
 }
 
-const defaultPage = pages.find((page) => page.slug === "start") ?? pages[0];
-fs.writeFileSync(indexPath, withPageMetadata(html, defaultPage));
-
-for (const page of pages.filter((candidate) => candidate.slug !== "start")) {
-  const routeDir = path.join(dist, page.slug);
-  fs.mkdirSync(routeDir, { recursive: true });
-  fs.writeFileSync(path.join(routeDir, "index.html"), withPageMetadata(html, page));
+function publicMarkdown(page) {
+  const canonical = absoluteUrl(page.path);
+  const body = page.body
+    .replace(/^:::video src="([^"]+)" poster="[^"]+" title="([^"]+)" :::$/gm,
+      (_, src, title) => `[Video: ${title}](${absoluteUrl(src)})`)
+    .replace(/\]\(([/#][^)]+)\)/g, (_, href) => `](${new URL(href, canonical).href})`);
+  return [
+    "# " + page.title,
+    `[Canonical page](${canonical}) · [Dawid Skinder](https://dawidskinder.pl/) · [Report index](${siteUrl}/llms.txt)`,
+    page.metaDescription,
+    body.trim(),
+    "## Section links",
+    page.headings.map(({ title, id }) => `- [${title}](${canonical}#${id})`).join("\n"),
+  ].join("\n\n");
 }
 
-fs.writeFileSync(path.join(dist, "404.html"), withNotFoundMetadata(html));
+const fullReport = [];
+const index = ["# " + titleSuffix, "", "> " + pages[0].metaDescription, "", "## Start here"];
+const entry = (page) => `- [${page.title}](${absoluteUrl(page.path)}index.md): ${page.metaDescription}`;
+for (const order of [0, 102, 301, 303, 1303]) index.push(entry(pages.find((page) => page.navOrder === order)));
+let group;
+for (const page of pages) {
+  const dir = path.join(dist, page.path);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, "index.html"), renderDocument(page));
+  const markdown = publicMarkdown(page);
+  writeTextFile(path.join(dir, "index.md"), markdown);
+  fullReport.push(markdown);
+  if (page.slug === "start") continue;
+  if (group !== page.group) {
+    group = page.group;
+    index.push("", "## " + group);
+  }
+  index.push(entry(page));
+}
+index.push("", "## Optional", "- [Complete report](" + siteUrl + "/llms-full.txt)");
+writeTextFile(path.join(dist, "llms-full.txt"), fullReport.join("\n\n---\n\n"));
+writeTextFile(path.join(dist, "llms.txt"), index.join("\n"));
+fs.writeFileSync(path.join(dist, "404.html"), renderDocument(null));
 
 const sitemapUrls = [
   absoluteUrl("/"),

@@ -9,6 +9,8 @@ export type ReportStatus = "reviewed";
 export type ReportPage = {
   slug: string;
   path: string;
+  metaDescription: string;
+  groupId: string;
   sourceFile: string;
   group: string;
   navTitle: string;
@@ -47,7 +49,7 @@ export type ReportNavGroup = {
 
 export type ReportNavPageItem = {
   type: "page";
-  page: ReportPage;
+  page: Pick<ReportPage, "slug" | "path" | "title" | "navTitle" | "navParent" | "navOrder">;
   children: ReportNavItem[];
 };
 

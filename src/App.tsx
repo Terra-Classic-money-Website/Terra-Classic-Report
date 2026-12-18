@@ -1,23 +1,14 @@
 import { useEffect, useState } from "react";
 import { ReportShell } from "./components/report/ReportShell";
 import { ReportPage } from "./components/report/ReportPage";
-import { findPageByPath, pagePath } from "./docs/routing";
+import { findPageByPath, loadPage } from "./docs/routing";
 import type { ReportPage as ReportPageType } from "./docs/types";
+import { siteName as SITE_NAME, siteUrl as SITE_URL, structuredData } from "./docs/metadata";
 
-const SITE_URL = "https://report.terra-classic.money";
-const SITE_NAME = "Terra Classic Four Years After: State of the Chain Report (2022–2026)";
 const NOT_FOUND_TITLE = `Page not found - ${SITE_NAME}`;
 const NOT_FOUND_DESCRIPTION = "The requested Terra Classic Report page could not be found. Search the report or return to its overview.";
 const HASH_SCROLL_OFFSET = 24;
 const HASH_SCROLL_RUNWAY_PROPERTY = "--docs-hash-scroll-runway";
-
-function currentPage() {
-  return findPageByPath(window.location.pathname);
-}
-
-function absolutePageUrl(slug: string) {
-  return slug === "start" ? `${SITE_URL}/` : `${SITE_URL}${pagePath(slug)}`;
-}
 
 function currentAbsoluteUrl() {
   return `${SITE_URL}${window.location.pathname}`;
@@ -117,47 +108,59 @@ function NotFoundPage() {
   );
 }
 
-export function App() {
-  const [page, setPage] = useState<ReportPageType | null>(currentPage);
+export function App({ initialPage }: { initialPage: ReportPageType | null }) {
+  const [page, setPage] = useState(initialPage);
 
   useEffect(() => {
-    const onPopState = () => {
-      setPage(currentPage());
-      if (window.location.hash) {
-        scheduleHashScroll(window.location.hash);
-      } else {
-        scrollToPageTop();
+    let navigation = 0;
+    async function navigate(url: URL, push: boolean) {
+      const id = ++navigation;
+      try {
+        const next = await loadPage(url.pathname);
+        if (id !== navigation) return;
+        if (push) window.history.pushState({}, "", url.pathname + url.hash);
+        setPage(next);
+        if (url.hash) scheduleHashScroll(url.hash, push ? "smooth" : "auto");
+        else scrollToPageTop();
+      } catch {
+        // A deployment may replace the hashed module while a tab is open.
+        if (id === navigation) window.location.assign(url.href);
       }
-    };
+    }
+    const onPopState = () => void navigate(new URL(window.location.href), false);
     const onClick = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       const anchor = closestAnchor(event.target);
-      if (!anchor) return;
+      if (!anchor || anchor.target || anchor.hasAttribute("download")) return;
       const url = new URL(anchor.href);
-      if (url.origin !== window.location.origin) return;
-      if (anchor.target || anchor.hasAttribute("download")) return;
-      const next = findPageByPath(url.pathname);
-      if (!next) return;
+      if (url.origin !== window.location.origin || !findPageByPath(url.pathname)) return;
       event.preventDefault();
-      window.history.pushState({}, "", `${pagePath(next.slug)}${url.hash}`);
-      setPage(next);
-      if (url.hash) {
-        scheduleHashScroll(url.hash, "smooth");
-      } else {
-        scrollToPageTop();
+      if (url.pathname === window.location.pathname) {
+        navigation++;
+        window.history.pushState({}, "", url.pathname + url.hash);
+        if (url.hash) scheduleHashScroll(url.hash, "smooth");
+        else scrollToPageTop();
+        return;
       }
+      void navigate(url, true);
     };
 
     if (window.location.hash) scheduleHashScroll(window.location.hash);
     window.addEventListener("popstate", onPopState);
     document.addEventListener("click", onClick);
     return () => {
+      navigation++;
       window.removeEventListener("popstate", onPopState);
       document.removeEventListener("click", onClick);
     };
   }, []);
 
   useEffect(() => {
+    const schema = document.querySelector('script[type="application/ld+json"]');
+    const alternate = document.querySelector('link[rel="alternate"][type="text/markdown"]');
     if (!page) {
+      schema?.remove();
+      alternate?.remove();
       setRobotsNoIndex(true);
       document.title = NOT_FOUND_TITLE;
       document.querySelector('link[rel="canonical"]')?.setAttribute("href", currentAbsoluteUrl());
@@ -172,16 +175,25 @@ export function App() {
 
     setRobotsNoIndex(false);
     const title = page.slug === "start" ? SITE_NAME : `${page.title} - ${SITE_NAME}`;
-    const canonicalUrl = absolutePageUrl(page.slug);
+    const canonicalUrl = SITE_URL + page.path;
+    const data = schema ?? document.createElement("script");
+    data.setAttribute("type", "application/ld+json");
+    data.textContent = structuredData(page);
+    if (!schema) document.head.append(data);
+    const markdown = alternate ?? document.createElement("link");
+    markdown.setAttribute("rel", "alternate");
+    markdown.setAttribute("type", "text/markdown");
+    markdown.setAttribute("href", canonicalUrl + "index.md");
+    if (!alternate) document.head.append(markdown);
 
     document.title = title;
     document.querySelector('link[rel="canonical"]')?.setAttribute("href", canonicalUrl);
-    setMetaContent('meta[name="description"]', page.description);
+    setMetaContent('meta[name="description"]', page.metaDescription);
     setMetaContent('meta[property="og:title"]', title);
-    setMetaContent('meta[property="og:description"]', page.description);
+    setMetaContent('meta[property="og:description"]', page.metaDescription);
     setMetaContent('meta[property="og:url"]', canonicalUrl);
     setMetaContent('meta[name="twitter:title"]', title);
-    setMetaContent('meta[name="twitter:description"]', page.description);
+    setMetaContent('meta[name="twitter:description"]', page.metaDescription);
   }, [page]);
 
   return (
