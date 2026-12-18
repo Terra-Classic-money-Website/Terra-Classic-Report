@@ -1,3 +1,4 @@
+import { build } from "vite";
 import fs from "node:fs";
 import path from "node:path";
 import {
@@ -87,7 +88,6 @@ for (let index = 0; index < pages.length; index += 1) {
   }
   pages[index].previousSlug = pages[index - 1]?.slug ?? null;
   pages[index].nextSlug = pages[index + 1]?.slug ?? null;
-  fs.writeFileSync(path.join(pageDir, page.navOrder + ".json"), JSON.stringify(page));
 }
 
 const reportArticles = pages.filter((page) => page.slug !== "start");
@@ -141,5 +141,18 @@ export const searchIndex = reportPages.map((page) => ({
 })) satisfies ReportSearchEntry[];
 `,
 );
+
+// Bundle only the build-time renderer. GitHub Pages receives plain files.
+await build({
+  configFile: false,
+  publicDir: false,
+  logLevel: "warn",
+  esbuild: { jsx: "automatic" },
+  build: { ssr: "src/render.tsx", outDir: "tmp/report-renderer" },
+});
+const { preparePage } = await import("../tmp/report-renderer/render.js");
+for (const page of pages) {
+  fs.writeFileSync(path.join(pageDir, page.navOrder + ".json"), JSON.stringify(preparePage(page)));
+}
 
 console.log("Generated report manifest for 49 pages, 13 sections, and 48 article navigation entries.");

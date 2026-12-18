@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { ReportShell } from "./components/report/ReportShell";
 import { ReportPage } from "./components/report/ReportPage";
 import { findPageByPath, loadPage } from "./docs/routing";
-import type { ReportPage as ReportPageType } from "./docs/types";
+import type { RenderedPage } from "./docs/types";
 import { siteName as SITE_NAME, siteUrl as SITE_URL, structuredData } from "./docs/metadata";
 
 const NOT_FOUND_TITLE = `Page not found - ${SITE_NAME}`;
@@ -108,7 +108,7 @@ function NotFoundPage() {
   );
 }
 
-export function App({ initialPage }: { initialPage: ReportPageType | null }) {
+export function App({ initialPage }: { initialPage: RenderedPage | null }) {
   const [page, setPage] = useState(initialPage);
 
   useEffect(() => {

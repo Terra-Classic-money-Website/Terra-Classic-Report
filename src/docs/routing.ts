@@ -1,8 +1,8 @@
 /// <reference types="vite/client" />
 import { reportNavBlueprint, routes as reportPages } from "./generated/reportNav";
-import type { ReportPage, ReportNavBlueprintItem, ReportNavGroup, ReportNavItem } from "./types";
+import type { RenderedPage, ReportNavBlueprintItem, ReportNavGroup, ReportNavItem } from "./types";
 
-const pages = import.meta.glob<ReportPage>("/tmp/report-pages/*.json", { import: "default" });
+const pages = import.meta.glob<RenderedPage>("/tmp/report-pages/*.json", { import: "default" });
 
 export function loadPage(pathname: string) {
   const route = findPageByPath(pathname);

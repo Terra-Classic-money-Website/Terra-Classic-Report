@@ -1,4 +1,3 @@
-import { build } from "vite";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -7,14 +6,6 @@ const dist = path.join(root, "dist");
 const manifestPath = path.join(root, "src/docs/generated/reportManifest.ts");
 const indexPath = path.join(dist, "index.html");
 
-// Bundle only the build-time renderer. GitHub Pages receives plain files.
-await build({
-  configFile: false,
-  publicDir: false,
-  logLevel: "warn",
-  esbuild: { jsx: "automatic" },
-  build: { ssr: "src/render.tsx", outDir: "tmp/report-renderer" },
-});
 const { render, structuredData, siteName: titleSuffix, siteUrl } = await import("../tmp/report-renderer/render.js");
 const notFoundTitle = `Page not found - ${titleSuffix}`;
 const notFoundDescription = "The requested Terra Classic Report page could not be found. Search the report or return to its overview.";
@@ -47,6 +38,7 @@ function absoluteUrl(pathname) {
 }
 
 function renderDocument(page) {
+  const rendered = page && JSON.parse(fs.readFileSync(path.join("tmp/report-pages", page.navOrder + ".json"), "utf8"));
   const overview = page?.slug === "start";
   const title = escapeHtml(!page ? notFoundTitle : overview ? titleSuffix : page.title + " - " + titleSuffix);
   const description = escapeHtml(page?.metaDescription ?? notFoundDescription);
@@ -57,7 +49,7 @@ function renderDocument(page) {
   ];
   if (page) {
     head.push(
-      `<script type="application/ld+json">${structuredData(page)}</script>`,
+      `<script type="application/ld+json">${structuredData(rendered)}</script>`,
       `<link rel="alternate" type="text/markdown" href="${canonical}index.md" />`,
     );
     const module = pageModules.get(String(page.navOrder));
@@ -71,7 +63,7 @@ function renderDocument(page) {
 
   return html
     .replace("</head>", () => head.join("\n    ") + "\n  </head>")
-    .replace('<div id="root"></div>', () => `<div id="root">${render(page)}</div>`)
+    .replace('<div id="root"></div>', () => `<div id="root">${render(rendered)}</div>`)
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${title}</title>`)
     .replace(/<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${description}" />`)
     .replace(/<meta property="og:title" content="[^"]*" \/>/, `<meta property="og:title" content="${title}" />`)

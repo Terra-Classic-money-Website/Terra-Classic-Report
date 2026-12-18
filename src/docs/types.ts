@@ -32,6 +32,8 @@ export type ReportPage = {
   nextSlug: string | null;
 };
 
+export type RenderedPage = Omit<ReportPage, "body"> & { articleHtml: string };
+
 export type ReportSearchEntry = {
   slug: string;
   path: string;
