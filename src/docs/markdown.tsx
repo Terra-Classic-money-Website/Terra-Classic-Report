@@ -162,7 +162,7 @@ export function MarkdownContent({ markdown, headings }: { markdown: string; head
   const blocks = planMarkdownBlocks(markdown, headings);
 
   return (
-    <div className="docs-markdown">
+    <>
       {blocks.map((block, index) => (
         block.type === "video"
           ? <ReportVideo key={`video-${block.src}`} src={block.src} poster={block.poster} title={block.title} />
@@ -172,6 +172,6 @@ export function MarkdownContent({ markdown, headings }: { markdown: string; head
             </ReactMarkdown>
           )
       ))}
-    </div>
+    </>
   );
 }

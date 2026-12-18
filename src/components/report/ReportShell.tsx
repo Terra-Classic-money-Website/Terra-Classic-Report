@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
-import type { ReportNavItem, ReportPage, ReportSearchEntry } from "../../docs/types";
+import type { ReportNavItem, RenderedPage, ReportSearchEntry } from "../../docs/types";
 import { reportGroups } from "../../docs/routing";
 
 const REPORT_LOGO = "/assets/terraclassic-report-logo.svg";
@@ -16,7 +16,7 @@ function NavClusterIcon({ variant = "branch-down" }: { variant?: "branch-down" |
   return <span className={`docs-nav-cluster docs-nav-cluster--${variant}`} aria-hidden="true" />;
 }
 
-function Breadcrumbs({ page }: { page: ReportPage }) {
+function Breadcrumbs({ page }: { page: RenderedPage }) {
   return (
     <nav className="docs-breadcrumbs" aria-label="Breadcrumbs">
       <a href="/">Report</a>
@@ -112,7 +112,7 @@ function ReportNavNode({
 }: {
   item: ReportNavItem;
   depth?: number;
-  activePage: ReportPage | null;
+  activePage: RenderedPage | null;
   expandedSlugs: Set<string>;
   onToggleExpanded: (slug: string) => void;
   onNavigate: () => void;
@@ -232,7 +232,7 @@ function ReportSidebar({
   drawerOpen,
   onNavigate,
 }: {
-  activePage: ReportPage | null;
+  activePage: RenderedPage | null;
   drawerOpen: boolean;
   onNavigate: () => void;
 }) {
@@ -325,7 +325,7 @@ function ReportSidebar({
   );
 }
 
-function TableOfContents({ page }: { page: ReportPage }) {
+function TableOfContents({ page }: { page: RenderedPage }) {
   const maxDepth = page.tocDepth ?? 3;
   const headings = page.headings.filter((heading) => heading.depth <= maxDepth);
   if (headings.length === 0) return null;
@@ -343,7 +343,7 @@ function TableOfContents({ page }: { page: ReportPage }) {
   );
 }
 
-export function ReportShell({ activePage, children }: { activePage: ReportPage | null; children: ReactNode }) {
+export function ReportShell({ activePage, children }: { activePage: RenderedPage | null; children: ReactNode }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   useEffect(() => {

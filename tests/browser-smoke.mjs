@@ -137,6 +137,14 @@ async function assertShellGeometry(page, mode) {
   }
 }
 
+async function newReportPage(browser, options) {
+  const page = await browser.newPage(options);
+  // Keep the real bootstrap queue and markup without sending local page views to GA4.
+  await page.route("https://www.googletagmanager.com/gtag/js*", (route) =>
+    route.fulfill({ contentType: "application/javascript", body: "" }));
+  return page;
+}
+
 if (!fs.existsSync(path.join(dist, "index.html"))) {
   throw new Error("dist/index.html is missing. Run npm run build before browser smoke tests.");
 }
@@ -146,7 +154,7 @@ fs.mkdirSync(outputDir, { recursive: true });
 
 const { server, baseUrl } = await startServer();
 const browser = await chromium.launch({ headless: true });
-const page = await browser.newPage({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 1 });
+const page = await newReportPage(browser, { viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 1 });
 const browserErrors = [];
 page.on("console", (message) => {
   if (message.type() === "error") browserErrors.push(`console: ${message.text()}`);
@@ -216,14 +224,16 @@ try {
   assert.equal(new URL(page.url()).pathname, "/13-appendices/data-sources-register/");
 
   const schema = page.locator('script[type="application/ld+json"]');
-  const currentSchema = async () => JSON.parse(await schema.textContent());
+  const currentSchema = async () => JSON.parse(await schema.textContent())["@graph"];
   await page.waitForFunction(() => document.querySelector('link[rel="canonical"]').href.endsWith("/data-sources-register/"));
-  assert.equal((await currentSchema())["@type"], "Chapter");
-  assert.equal(await page.locator('link[type="text/markdown"]').getAttribute("href"), (await currentSchema()).url + "index.md");
+  const chapter = (await currentSchema()).find((node) => node["@type"] === "Article");
+  assert.equal(chapter.additionalType, "https://schema.org/Chapter");
+  assert.equal((await currentSchema()).find((node) => node["@type"] === "BreadcrumbList").itemListElement.at(-1).item, chapter.url);
+  assert.equal(await page.locator('link[type="text/markdown"]').getAttribute("href"), chapter.url + "index.md");
   await page.goBack();
   await page.getByRole("heading", { level: 1, name: expectedTitle }).waitFor();
   await page.waitForFunction(() => document.querySelector('link[rel="canonical"]').href === "https://report.terra-classic.money/");
-  assert.equal((await currentSchema())["@type"], "Report");
+  assert.deepEqual((await currentSchema()).map((node) => node["@type"]), ["Report", "WebPage"]);
 
   response = await page.goto(`${baseUrl}/04-protocol-network-health/network-overview/`, { waitUntil: "networkidle" });
   assert.equal(response?.status(), 200);
@@ -291,7 +301,7 @@ try {
   await assertNoHorizontalOverflow(page, "hash-aligned article");
 
   const webkitBrowser = await webkit.launch({ headless: true });
-  const webkitPage = await webkitBrowser.newPage({ viewport: { width: 1600, height: 1000 } });
+  const webkitPage = await newReportPage(webkitBrowser, { viewport: { width: 1600, height: 1000 } });
   const webkitErrors = [];
   webkitPage.on("pageerror", (error) => webkitErrors.push(error.message));
   try {
@@ -322,7 +332,7 @@ try {
       await viteServer.listen();
       const address = viteServer.httpServer?.address();
       assert.ok(address && typeof address !== "string");
-      const devPage = await webkitBrowser.newPage({ viewport: { width: 1600, height: 1000 } });
+      const devPage = await newReportPage(webkitBrowser, { viewport: { width: 1600, height: 1000 } });
       const devErrors = [];
       devPage.on("pageerror", (error) => devErrors.push(error.message));
       response = await devPage.goto(`http://127.0.0.1:${address.port}${letterRoute}`, { waitUntil: "networkidle" });
@@ -341,7 +351,36 @@ try {
     await webkitBrowser.close();
   }
 
+  // Capture the server-rendered elements before deferred scripts can hydrate the shell.
+  await page.addInitScript(() => {
+    document.addEventListener("readystatechange", () => {
+      if (document.readyState === "interactive") {
+        window.initialHeading = document.querySelector(".docs-markdown h2");
+        window.initialVideo = document.querySelector("video");
+      }
+    });
+  });
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(baseUrl + "/07-builders-products-adoption/developer-activity-software-delivery/", { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Open report navigation" }).click();
+  await page.getByRole("banner").getByRole("button", { name: "Close report navigation" }).waitFor();
+  const chapterLoad = await page.evaluate(() => ({
+    heading: !!window.initialHeading && window.initialHeading === document.querySelector(".docs-markdown h2"),
+    video: !!window.initialVideo && window.initialVideo === document.querySelector("video"),
+    bytes: performance.getEntriesByType("resource")
+      .filter((entry) => entry.name.startsWith(location.origin + "/assets/") && entry.name.endsWith(".js"))
+      .reduce((sum, entry) => sum + entry.decodedBodySize, 0),
+  }));
+  assert.ok(chapterLoad.heading && chapterLoad.video, "Hydration replaced the original article or player.");
+  // Leave headroom above the optimized 323 KB, but catch the former 461 KB client parser bundle.
+  assert.ok(chapterLoad.bytes > 0 && chapterLoad.bytes < 400_000, "Unexpected long-chapter JS bytes: " + chapterLoad.bytes);
+  const tag = page.locator('script[src*="googletagmanager.com/gtag/js"]');
+  assert.equal(await tag.count(), 1);
+  assert.deepEqual(await page.evaluate(() => window.dataLayer
+    .filter((entry) => entry[0] === "config").map((entry) => entry[1])), ["G-KQS94K31RR"]);
+  assert.equal(await tag.getAttribute("fetchpriority"), "low");
+  assert.equal(await tag.getAttribute("src"), "https://www.googletagmanager.com/gtag/js?id=G-KQS94K31RR");
+
   for (const placement of integrity.videos.placements) {
     const article = integrity.articles.find((entry) => entry.route === placement.route);
     assert.ok(article, `Video route ${placement.route} is absent from the integrity record.`);
@@ -357,7 +396,10 @@ try {
             window.clearTimeout(timeout);
             resolve();
           }, { once: true });
-          element.load();
+          element.addEventListener("error", () => {
+            window.clearTimeout(timeout);
+            reject(new Error("Native video metadata load failed for " + element.currentSrc));
+          }, { once: true });
         });
       }
       element.muted = true;
@@ -379,6 +421,9 @@ try {
           }, { once: true });
           element.currentTime = element.duration / 2;
         });
+        if (element.error || Math.abs(element.currentTime - element.duration / 2) > 1) {
+          throw new Error("Incorrect seek position for " + element.currentSrc);
+        }
       }
       element.currentTime = 0;
       return result;

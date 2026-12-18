@@ -156,22 +156,6 @@ const ogImageDimensions = pngDimensions(ogImagePath);
 if (ogImageDimensions.width !== 1200 || ogImageDimensions.height !== 630) {
   fail(`${ogImageFile} must be 1200x630, found ${ogImageDimensions.width}x${ogImageDimensions.height}.`);
 }
-const structuredDataMatch = rootHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
-if (!structuredDataMatch) fail("report structured data is missing.");
-try {
-  const structuredData = JSON.parse(structuredDataMatch[1]);
-  if (
-    structuredData["@type"] !== "Report"
-    || structuredData.name !== reportTitle
-    || structuredData.url !== absoluteUrl("/")
-    || structuredData.image !== ogImageUrl
-  ) {
-    fail("report structured data identity is incorrect.");
-  }
-} catch (error) {
-  fail("report structured data is invalid JSON: " + error.message);
-}
-
 const notFoundPath = path.join(dist, "404.html");
 if (!fs.existsSync(notFoundPath)) fail("404.html is missing.");
 
@@ -199,13 +183,30 @@ for (const page of pages) {
   validateSocialMetadata(routeHtml, page.slug);
   if (urls.has(canonical)) fail("Duplicate report canonical " + canonical);
   urls.add(canonical);
-  const schema = JSON.parse(routeHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1] ?? "null");
-  if (schema?.url !== canonical || schema.name !== page.title || schema.author?.name !== "Dawid Skinder"
-    || schema.mainEntityOfPage?.breadcrumb?.itemListElement.at(-1)?.item !== canonical) {
+  const scripts = [...routeHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+  if (scripts.length !== 1) fail("Expected one structured data graph for " + canonical);
+  const graph = JSON.parse(scripts[0][1])["@graph"];
+  const overview = page.slug === "start";
+  const entity = graph.find((node) => node["@type"] === (overview ? "Report" : "Article"));
+  const webPage = graph.find((node) => node["@type"] === "WebPage");
+  const crumbs = graph.find((node) => node["@type"] === "BreadcrumbList");
+  if (entity?.url !== canonical || entity.name !== page.title || entity.author?.name !== "Dawid Skinder"
+    || entity.image !== ogImageUrl || entity.mainEntityOfPage?.["@id"] !== canonical
+    || webPage?.["@id"] !== canonical || webPage.mainEntity?.["@id"] !== entity["@id"]) {
     fail("Invalid structured data for " + canonical);
   }
-  if (page.slug !== "start" && (schema["@type"] !== "Chapter" || schema.isPartOf?.url !== absoluteUrl("/")
-    || !rootHtml.includes(`id="${page.groupId}"`))) fail("Invalid report hierarchy for " + canonical);
+  if (overview) {
+    if (entity.name !== reportTitle || crumbs || webPage.breadcrumb) fail("Invalid overview identity.");
+  } else {
+    const expectedTrail = [absoluteUrl("/"), absoluteUrl("/#" + page.groupId), canonical];
+    if (entity.additionalType !== "https://schema.org/Chapter" || entity.headline !== page.title
+      || entity.articleSection !== page.group || entity.isPartOf?.url !== absoluteUrl("/")
+      || !rootHtml.includes(`id="${page.groupId}"`) || !crumbs || webPage.breadcrumb?.["@id"] !== crumbs["@id"]
+      || crumbs.itemListElement.length !== 3 || crumbs.itemListElement.some((entry, i) =>
+        entry.position !== i + 1 || entry.item !== expectedTrail[i] || !entry.name)) {
+      fail("Invalid report hierarchy for " + canonical);
+    }
+  }
   const markdown = read(path.join(dist, page.path, "index.md")).trim();
   if (!index.includes("(" + canonical + "index.md)") || !fullReport.includes(markdown)
     || !routeHtml.includes(`type="text/markdown" href="${canonical}index.md"`)
