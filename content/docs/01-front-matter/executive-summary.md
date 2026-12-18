@@ -6,12 +6,6 @@ reviewed: true
 section: "1. Front Matter"
 sectionOrder: 1
 articleOrder: 2
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/4949567-12-executive-summary"
-featurebaseArticleId: "4949567"
-sourceCreatedAt: "2026-01-23T22:55:55.776Z"
-sourceUpdatedAt: "2026-02-26T12:52:22.738Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "6b14da8ae111b7d38f7735c1999114a14b4b4eda883256de7e3c69e563297289"
 contentSha256: "4a5532ac5b52e47334ab068f0383b8c240cb477dc5985aa974e82d9f3b6a95da"
 tocDepth: 3
 ---

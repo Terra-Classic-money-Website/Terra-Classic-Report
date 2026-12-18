@@ -6,12 +6,6 @@ reviewed: true
 section: "7. Builders, Products, and Real Adoption (L2 and Apps)"
 sectionOrder: 7
 articleOrder: 4
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/6798746-74-user-experience-ux-debt-and-product-friction"
-featurebaseArticleId: "6798746"
-sourceCreatedAt: "2026-01-27T07:23:35.023Z"
-sourceUpdatedAt: "2026-02-15T19:27:56.705Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "38253bedefcbed718c72b7f7d4b0663d2effad2f9684729480926b56d23a132e"
 contentSha256: "fc0163dcb089223dff1b301b8f3169b0a9932f4957f0336a9e724b6469a4ff78"
 tocDepth: 2
 ---

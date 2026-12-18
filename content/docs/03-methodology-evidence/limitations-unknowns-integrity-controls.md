@@ -6,12 +6,6 @@ reviewed: true
 section: "3. Methodology and Evidence Standards"
 sectionOrder: 3
 articleOrder: 3
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/8638499-33-limitations-unknowns-and-integrity-controls"
-featurebaseArticleId: "8638499"
-sourceCreatedAt: "2026-01-26T18:48:59.025Z"
-sourceUpdatedAt: "2026-02-15T19:27:56.622Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "bb4c27bb7b6f6fcf81986ecfe6d38bb3d0af2b2ecf5f5ad5ccb455e75966b8f0"
 contentSha256: "346ccce08d454569e5e13eff04fb65740998f04ebca0d1df1500deabd4cc9806"
 tocDepth: 2
 ---

@@ -6,12 +6,6 @@ reviewed: true
 section: "13. Appendices"
 sectionOrder: 13
 articleOrder: 3
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/4881434-133-data-sources-sources-register"
-featurebaseArticleId: "4881434"
-sourceCreatedAt: "2026-02-14T19:58:49.584Z"
-sourceUpdatedAt: "2026-02-24T16:40:47.880Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "4652854a9c054619f2c8bf531a1a578cd87ebcbb2141ac665f8ec937298fc960"
 contentSha256: "f5b5887ef3c9f53dad136457cfffa14f8d62507d2e4ae28606359e34951f24d8"
 tocDepth: 3
 ---

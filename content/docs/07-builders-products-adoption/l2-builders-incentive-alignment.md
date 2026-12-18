@@ -6,12 +6,6 @@ reviewed: true
 section: "7. Builders, Products, and Real Adoption (L2 and Apps)"
 sectionOrder: 7
 articleOrder: 3
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/2408060-73-l2-builders-and-incentive-alignment"
-featurebaseArticleId: "2408060"
-sourceCreatedAt: "2026-01-27T07:23:25.102Z"
-sourceUpdatedAt: "2026-02-15T19:27:56.705Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "7a15dd08b40467a51d0bcbb78b32cc5684790d4f874e634ad9a8ab4fe2af5b4f"
 contentSha256: "07a1980f4d88f04a00468153dd5e70f56c4aaeae21b4e74a6555ac75a41ea1e5"
 tocDepth: 3
 ---

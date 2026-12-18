@@ -6,12 +6,6 @@ reviewed: true
 section: "6. Tokenomics, Monetary Reality, and Market Structure (LUNC/USTC)"
 sectionOrder: 6
 articleOrder: 5
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/3603384-65-ustc-status-risks-and-strategic-constraints"
-featurebaseArticleId: "3603384"
-sourceCreatedAt: "2026-01-26T19:22:58.955Z"
-sourceUpdatedAt: "2026-02-15T19:27:56.705Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "cd9148450fcdcce126c096a2e1e56238d40435c0d0b6fc0f078b807d996a8c6e"
 contentSha256: "fb84271112bb0389ba9394b9abf30dfbe9aa55d4d90d2461b23cd52cc6ce2b1f"
 tocDepth: 2
 ---

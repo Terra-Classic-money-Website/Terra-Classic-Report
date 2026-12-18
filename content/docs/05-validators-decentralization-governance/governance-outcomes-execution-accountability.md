@@ -6,12 +6,6 @@ reviewed: true
 section: "5. Validators, Decentralization, and Governance Execution"
 sectionOrder: 5
 articleOrder: 5
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/3322212-55-governance-outcomes-execution-and-accountability"
-featurebaseArticleId: "3322212"
-sourceCreatedAt: "2026-01-26T19:13:53.512Z"
-sourceUpdatedAt: "2026-02-15T19:27:56.705Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "cc45d666bfb502263b71be0b6ba364e7f2f64a31eaaa7ce48d099da88dab4e35"
 contentSha256: "255572aba27447277e07f171ee5fe9594441b9caf607baccad87f2022bf4d5a8"
 tocDepth: 3
 ---

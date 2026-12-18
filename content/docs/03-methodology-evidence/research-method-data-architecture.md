@@ -6,12 +6,6 @@ reviewed: true
 section: "3. Methodology and Evidence Standards"
 sectionOrder: 3
 articleOrder: 1
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/7035903-31-research-method-and-data-architecture"
-featurebaseArticleId: "7035903"
-sourceCreatedAt: "2026-01-26T18:48:37.189Z"
-sourceUpdatedAt: "2026-02-27T18:02:07.027Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "86e101a8a964431f8b858ca75b79961951fba8b97d565d84b550983b4ba3aeb2"
 contentSha256: "08cb8b0575edb02c61900990467463f2eb9d6c23a757450377d43065f686bd54"
 tocDepth: 3
 ---

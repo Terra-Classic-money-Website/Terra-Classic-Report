@@ -6,12 +6,6 @@ reviewed: true
 section: "1. Front Matter"
 sectionOrder: 1
 articleOrder: 1
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/7817084-11-letter-to-readers"
-featurebaseArticleId: "7817084"
-sourceCreatedAt: "2026-01-23T22:54:32.517Z"
-sourceUpdatedAt: "2026-02-26T13:03:16.205Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "6d263abdbc6c44c5735ee4705be48916e735676a9cf2d688a0687fa8219b37f7"
 contentSha256: "bdbaaf58b9e0ea79499ee74c808eb9f41569e7feda4804b72f25d596a5938f03"
 tocDepth: 2
 ---

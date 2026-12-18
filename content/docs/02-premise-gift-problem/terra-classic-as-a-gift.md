@@ -6,12 +6,6 @@ reviewed: true
 section: "2.  The Premise, the Gift, and the Problem"
 sectionOrder: 2
 articleOrder: 1
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/2694399-21-terra-classic-as-a-gift-inherited-from-a-collapse"
-featurebaseArticleId: "2694399"
-sourceCreatedAt: "2026-01-26T18:44:02.785Z"
-sourceUpdatedAt: "2026-02-26T15:14:29.243Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "47bc1be763787abcb2ab5f21712771d216c1c4c96acc58e9d0f003baab5672ae"
 contentSha256: "54e54107d202cfdce12a5419e774990d430bde1e3720d66da6680dcdfb81c773"
 tocDepth: 2
 ---

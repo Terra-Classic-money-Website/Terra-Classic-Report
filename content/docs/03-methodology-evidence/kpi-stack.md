@@ -6,12 +6,6 @@ reviewed: true
 section: "3. Methodology and Evidence Standards"
 sectionOrder: 3
 articleOrder: 2
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/6699857-32-kpi-stack-definitions-and-rationale"
-featurebaseArticleId: "6699857"
-sourceCreatedAt: "2026-01-26T18:48:46.588Z"
-sourceUpdatedAt: "2026-02-15T19:27:56.622Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "78823e0afd04fd9597d0ed25714bf0c968f4efa9864eca5721bbbaec7bc60189"
 contentSha256: "9ca1b2abb4afddd01388d51233f8e5689ab7660af2db5eaa7e2bf79358737ffe"
 tocDepth: 2
 ---

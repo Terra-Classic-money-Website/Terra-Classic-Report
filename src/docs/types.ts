@@ -22,12 +22,6 @@ export type ReportPage = {
   reviewed: boolean;
   sectionOrder: number;
   articleOrder: number;
-  sourceUrl: string;
-  featurebaseArticleId: string;
-  sourceCreatedAt: string;
-  sourceUpdatedAt: string;
-  importedAt: string;
-  sourceBodySha256: string;
   contentSha256: string;
   tocDepth: number;
   headings: ReportHeading[];

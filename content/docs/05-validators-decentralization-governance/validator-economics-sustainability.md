@@ -6,12 +6,6 @@ reviewed: true
 section: "5. Validators, Decentralization, and Governance Execution"
 sectionOrder: 5
 articleOrder: 4
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/0895816-54-validator-economics-and-sustainability"
-featurebaseArticleId: "0895816"
-sourceCreatedAt: "2026-01-26T19:13:40.999Z"
-sourceUpdatedAt: "2026-02-15T19:27:56.705Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "a112c1a35b0bd638b72ccadda87c5727a9a2ae894000148f59a7a44c044d8e67"
 contentSha256: "7ed6945f221e0164526c8c4289524a13ecc2aefa2c9e43ce0556c0ba910825e8"
 tocDepth: 3
 ---

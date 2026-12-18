@@ -13,13 +13,11 @@ import {
 } from "./report-utils.mjs";
 
 const root = process.cwd();
-const manifestPath = path.join(root, "content/report-import-manifest.json");
+const manifestPath = path.join(root, "content/report-integrity.json");
 const altRegistryPath = path.join(root, "content/report-image-alt-text.json");
-const sourceFixturePath = path.join(root, "tests/fixtures/featurebase-source-contract.json");
 const requiredFields = [
   "title", "description", "status", "reviewed", "section", "sectionOrder", "articleOrder",
-  "sourceUrl", "featurebaseArticleId", "sourceCreatedAt", "sourceUpdatedAt", "importedAt",
-  "sourceBodySha256", "contentSha256", "tocDepth",
+  "contentSha256", "tocDepth",
 ];
 const errors = [];
 
@@ -31,17 +29,14 @@ function error(message) {
   errors.push(message);
 }
 
-if (!fs.existsSync(manifestPath)) error("content/report-import-manifest.json is missing.");
+if (!fs.existsSync(manifestPath)) error("content/report-integrity.json is missing.");
 if (!fs.existsSync(altRegistryPath)) error("content/report-image-alt-text.json is missing.");
-if (!fs.existsSync(sourceFixturePath)) error("tests/fixtures/featurebase-source-contract.json is missing.");
 
 const manifest = fs.existsSync(manifestPath) ? JSON.parse(fs.readFileSync(manifestPath, "utf8")) : null;
 const altRegistry = fs.existsSync(altRegistryPath) ? JSON.parse(fs.readFileSync(altRegistryPath, "utf8")) : null;
-const sourceFixture = fs.existsSync(sourceFixturePath) ? JSON.parse(fs.readFileSync(sourceFixturePath, "utf8")) : null;
 const markdownFiles = walkMarkdown();
 const slugs = new Map();
 const routes = new Map();
-const ids = new Map();
 const orders = new Map();
 const parsedPages = [];
 let imagePlacements = 0;
@@ -71,7 +66,7 @@ for (const filePath of markdownFiles) {
     }
   }
   if (parsed.metadata.status !== "reviewed" || parsed.metadata.reviewed !== true) {
-    error(relativePath + ": every imported report page must be reviewed.");
+    error(relativePath + ": every report page must be reviewed.");
   }
   if (!String(parsed.metadata.description ?? "").trim() || String(parsed.metadata.description).length > 240) {
     error(relativePath + ": description must contain 1 to 240 characters.");
@@ -81,14 +76,8 @@ for (const filePath of markdownFiles) {
   }
   if (/^#\s+/m.test(body)) error(relativePath + ": body must not contain an h1.");
   if (/<\/?[a-z][^>]*>/i.test(body)) error(relativePath + ": body contains raw HTML.");
-  if (/featurebase-attachments\.com|X-Amz-|data-featurebase|video-token/i.test(body)) {
-    error(relativePath + ": body contains a temporary or internal Featurebase attachment reference.");
-  }
   if (/Report figure from /.test(body)) error(relativePath + ": body contains fallback image alt text.");
 
-  const featurebaseId = String(parsed.metadata.featurebaseArticleId ?? "");
-  if (ids.has(featurebaseId)) error(relativePath + ": duplicate Featurebase ID also used by " + ids.get(featurebaseId) + ".");
-  ids.set(featurebaseId, relativePath);
   const order = Number(parsed.metadata.sectionOrder) + ":" + Number(parsed.metadata.articleOrder);
   if (orders.has(order)) error(relativePath + ": duplicate report order also used by " + orders.get(order) + ".");
   orders.set(order, relativePath);
@@ -151,7 +140,6 @@ for (const { relativePath, slug, parsed } of parsedPages) {
 }
 
 if (manifest) {
-  if (manifest.helpCenterId !== "vpvxg4bpqjhjc0ie") error("Manifest help-center ID is incorrect.");
   const expectedCounts = {
     sections: 13,
     articles: 48,
@@ -172,63 +160,38 @@ if (manifest) {
   if (manifest.sections?.length !== 13) error("Manifest must contain 13 sections.");
   if (manifest.articles?.length !== 48) error("Manifest must contain 48 article records.");
   if (manifest.links?.placements?.length !== 39) error("Manifest must contain 39 source link placement records.");
-  if (!Array.isArray(manifest.sourceAnomalies) || manifest.sourceAnomalies.length !== 3) {
-    error("Manifest must retain the three audited source anomaly records.");
-  }
 
-  const manifestById = new Map(manifest.articles.map((article) => [article.featurebaseArticleId, article]));
+  const manifestByRoute = new Map(manifest.articles.map((article) => [article.route, article]));
   for (const page of parsedPages.filter((item) => item.slug !== "start")) {
-    const id = String(page.parsed.metadata.featurebaseArticleId);
-    const record = manifestById.get(id);
+    const record = manifestByRoute.get(page.route);
     if (!record) {
-      error(page.relativePath + ": missing article record in import manifest.");
+      error(page.relativePath + ": missing article in the integrity record.");
       continue;
     }
-    if (record.route !== page.route) error(page.relativePath + ": route differs from import manifest.");
-    if (record.title !== page.parsed.metadata.title) error(page.relativePath + ": title differs from import manifest.");
-    if (record.sourceBodySha256 !== page.parsed.metadata.sourceBodySha256) error(page.relativePath + ": source body hash differs from manifest.");
+    if (record.route !== page.route) error(page.relativePath + ": route differs from integrity record.");
+    if (record.title !== page.parsed.metadata.title) error(page.relativePath + ": title differs from integrity record.");
     if (record.contentSha256 !== page.parsed.metadata.contentSha256) error(page.relativePath + ": content hash differs from manifest.");
     const parityText = markdownParityText(page.parsed.body);
     if (record.textParitySha256 !== sha256(parityText)) error(page.relativePath + ": visible-text parity hash differs from manifest.");
     if (record.textParityWords !== parityText.split(/\s+/).filter(Boolean).length) error(page.relativePath + ": visible-text parity word count differs from manifest.");
   }
 
-  const pageById = new Map(parsedPages.map((page) => [String(page.parsed.metadata.featurebaseArticleId), page]));
+  const pageByRoute = new Map(parsedPages.map((page) => [page.route, page]));
   const requiredLinkCounts = new Map();
   for (const placement of manifest.links?.placements ?? []) {
-    const key = placement.articleId + "\n" + placement.href;
+    const key = placement.route + "\n" + placement.href;
     requiredLinkCounts.set(key, (requiredLinkCounts.get(key) ?? 0) + 1);
   }
   for (const [key, expected] of requiredLinkCounts) {
-    const [articleId, href] = key.split("\n");
-    const page = pageById.get(articleId);
+    const [route, href] = key.split("\n");
+    const page = pageByRoute.get(route);
     if (!page) {
-      error("Source link refers to unknown Featurebase article " + articleId + ".");
+      error("Source link refers to unknown report route " + route + ".");
       continue;
     }
     const actual = [...page.parsed.body.matchAll(/(?<!!)\[[^\]]+\]\(([^)\s]+)(?:\s+"[^"]+")?\)/g)]
       .filter((match) => match[1] === href).length;
     if (actual < expected) error(page.relativePath + ": source link was not preserved " + href + ".");
-  }
-}
-
-if (sourceFixture && manifest) {
-  if (sourceFixture.helpCenterId !== manifest.helpCenterId || sourceFixture.sourceUrl !== manifest.sourceUrl) {
-    error("Source fixture identity differs from the import manifest.");
-  }
-  if (JSON.stringify(sourceFixture.counts) !== JSON.stringify(manifest.counts)) {
-    error("Source fixture counts differ from the import manifest.");
-  }
-  if (sourceFixture.articles?.length !== 48 || sourceFixture.sections?.length !== 13) {
-    error("Source fixture must contain 13 sections and 48 articles.");
-  }
-  const fixtureById = new Map((sourceFixture.articles ?? []).map((article) => [article.featurebaseArticleId, article]));
-  for (const article of manifest.articles) {
-    const fixtureArticle = fixtureById.get(article.featurebaseArticleId);
-    if (!fixtureArticle || fixtureArticle.sourceBodySha256 !== article.sourceBodySha256
-      || fixtureArticle.textParitySha256 !== article.textParitySha256 || fixtureArticle.route !== article.route) {
-      error("Source fixture differs from manifest article " + article.featurebaseArticleId + ".");
-    }
   }
 }
 

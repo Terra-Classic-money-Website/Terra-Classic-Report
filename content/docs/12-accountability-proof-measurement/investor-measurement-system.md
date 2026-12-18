@@ -6,12 +6,6 @@ reviewed: true
 section: "12. What Must Happen Next: Accountability, Proof, and Investor Measurement"
 sectionOrder: 12
 articleOrder: 4
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/7681329-124-investor-measurement-system-kpi-stack-leading-indicators"
-featurebaseArticleId: "7681329"
-sourceCreatedAt: "2026-01-27T07:29:32.207Z"
-sourceUpdatedAt: "2026-02-15T19:27:56.705Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "5ba41b0eec8d89b925cb6d7f640b6127137e0e32620099fbb99738cc34bb368b"
 contentSha256: "88037a4e3119c0abef4b08d706871c9c34519328e08b0d2cdd56f21b367de91a"
 tocDepth: 3
 ---

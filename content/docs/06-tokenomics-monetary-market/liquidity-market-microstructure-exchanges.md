@@ -6,12 +6,6 @@ reviewed: true
 section: "6. Tokenomics, Monetary Reality, and Market Structure (LUNC/USTC)"
 sectionOrder: 6
 articleOrder: 4
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/1778733-64-liquidity-market-microstructure-and-exchange-reality"
-featurebaseArticleId: "1778733"
-sourceCreatedAt: "2026-01-26T19:22:42.999Z"
-sourceUpdatedAt: "2026-02-27T15:46:18.175Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "644d9ba3808081bd0787be1ba15db86db1a1d49a1304d7506e5e5fc2f442086b"
 contentSha256: "5080d6dee9743fe17817f1ff995089259f12d59d2db836295bcb71435d9cf8a8"
 tocDepth: 3
 ---

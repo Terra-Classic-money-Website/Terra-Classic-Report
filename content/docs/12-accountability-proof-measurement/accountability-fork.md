@@ -6,12 +6,6 @@ reviewed: true
 section: "12. What Must Happen Next: Accountability, Proof, and Investor Measurement"
 sectionOrder: 12
 articleOrder: 2
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/2309102-122-the-accountability-fork-two-acceptable-outcomes-ab"
-featurebaseArticleId: "2309102"
-sourceCreatedAt: "2026-01-27T07:29:09.511Z"
-sourceUpdatedAt: "2026-02-15T19:27:56.705Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "6d11a31187c7ced2ad7a48ab5547833f38d923c1ff802aa01b78ee7efda4a062"
 contentSha256: "0f8b987648402c90838e82cc6f856931a10ad7d8c46c9e5be24e7d20b5d6fb86"
 tocDepth: 3
 ---

@@ -6,12 +6,6 @@ reviewed: true
 section: "6. Tokenomics, Monetary Reality, and Market Structure (LUNC/USTC)"
 sectionOrder: 6
 articleOrder: 6
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/6753878-66-treasury-investments-and-financial-resource-management-incl-investor-outcomes"
-featurebaseArticleId: "6753878"
-sourceCreatedAt: "2026-01-26T19:23:15.249Z"
-sourceUpdatedAt: "2026-02-15T19:27:56.705Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "508edc74db2922be6343e30dc2b39456c295a45252172e763f6ecac4053fc327"
 contentSha256: "50e3aa2c31f0c8c5fae4b393c8b5240a78caa128f0fba769fdd9ad7cb8c0a76f"
 tocDepth: 3
 ---

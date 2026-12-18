@@ -6,12 +6,6 @@ reviewed: true
 section: "8. Brand, Reputation, and Community Dynamics"
 sectionOrder: 8
 articleOrder: 3
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/0719375-83-information-integrity-misinformation-phishing-and-ecosystem-theater-as-reputation"
-featurebaseArticleId: "0719375"
-sourceCreatedAt: "2026-01-27T07:24:53.378Z"
-sourceUpdatedAt: "2026-02-15T19:27:56.705Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "2c34f7298391f6834a3ac68c29ddb383f6e0f547ebc53c524ac06eba4116a4b0"
 contentSha256: "2032acf41087688c464fcf9f57984c88e85b80c264f622a481a3b4f65b134223"
 tocDepth: 3
 ---

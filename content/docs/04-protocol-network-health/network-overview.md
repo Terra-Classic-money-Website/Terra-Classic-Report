@@ -6,12 +6,6 @@ reviewed: true
 section: "4. Protocol & Network Health (L1 Reality)"
 sectionOrder: 4
 articleOrder: 1
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/4826210-41-network-overview"
-featurebaseArticleId: "4826210"
-sourceCreatedAt: "2026-01-26T19:11:26.470Z"
-sourceUpdatedAt: "2026-02-27T18:04:49.350Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "a5002c244108afd0218d2dd75aa5bab43935de0e3b451acc8ffb64d6696e8fdf"
 contentSha256: "4baf56fa700c6c2f9165962f207d807e014fe0610fef59fb0f34a8ef969ed4eb"
 tocDepth: 2
 ---

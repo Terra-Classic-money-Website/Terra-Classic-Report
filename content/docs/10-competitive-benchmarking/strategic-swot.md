@@ -6,12 +6,6 @@ reviewed: true
 section: "10. Competitive Benchmarking and Strategic Position"
 sectionOrder: 10
 articleOrder: 3
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/5455713-103-strategic-swot-evidence-bound"
-featurebaseArticleId: "5455713"
-sourceCreatedAt: "2026-01-27T07:26:18.147Z"
-sourceUpdatedAt: "2026-02-15T19:27:56.705Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "4c1c766e089ca3b94ccb0948ec81d81506d385989d7fe88d5661b8c77e03d9a2"
 contentSha256: "027947415c2220b82322f0f7b2daf9d2147412d9d014f4b134433ec25fafc35b"
 tocDepth: 3
 ---

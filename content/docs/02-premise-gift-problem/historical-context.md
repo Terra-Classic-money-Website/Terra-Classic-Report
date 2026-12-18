@@ -6,12 +6,6 @@ reviewed: true
 section: "2.  The Premise, the Gift, and the Problem"
 sectionOrder: 2
 articleOrder: 2
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/0659423-22-historical-context-accessible-timeline"
-featurebaseArticleId: "0659423"
-sourceCreatedAt: "2026-01-26T18:44:28.983Z"
-sourceUpdatedAt: "2026-02-15T19:27:56.622Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "53b9dbad49d8845d57b23b4e72d69322992507230ca7a00e80e95f3f5c1796d0"
 contentSha256: "7c3202635b5ca8e9270c2f5a5b5ac17d903a219f8096b4d3cbd7b3de14096d75"
 tocDepth: 3
 ---

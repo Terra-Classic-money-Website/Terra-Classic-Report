@@ -6,12 +6,6 @@ reviewed: true
 section: "11. Diagnosis: Why Terra Classic Remains Weak (4-Year Answer)"
 sectionOrder: 11
 articleOrder: 4
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/1304579-114-scenarios-12-24-months"
-featurebaseArticleId: "1304579"
-sourceCreatedAt: "2026-01-27T07:28:34.904Z"
-sourceUpdatedAt: "2026-02-15T19:27:56.705Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "f06d208964960f8281606e8e763c88f0a2c2a6fda69eb6134bb02e2340607cac"
 contentSha256: "9439b940d6509c82b03102c51a56894346dd23ac1ef5ac241b1a3a4047bae544"
 tocDepth: 3
 ---

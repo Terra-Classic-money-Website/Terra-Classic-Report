@@ -6,12 +6,6 @@ reviewed: true
 section: "5. Validators, Decentralization, and Governance Execution"
 sectionOrder: 5
 articleOrder: 1
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/6065201-51-validator-set-health"
-featurebaseArticleId: "6065201"
-sourceCreatedAt: "2026-01-26T19:13:04.110Z"
-sourceUpdatedAt: "2026-02-27T18:07:31.265Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "61d4f0bf765187782b67b6cdaaa7248a107c7d94d04fa9f30dc2d5ecce33d0e3"
 contentSha256: "9474654aa271cd7b9b6c2cda5f1a3745f486d1febe876ef14ab82d15f90ce4cb"
 tocDepth: 3
 ---

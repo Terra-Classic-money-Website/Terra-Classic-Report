@@ -6,12 +6,6 @@ reviewed: true
 section: "11. Diagnosis: Why Terra Classic Remains Weak (4-Year Answer)"
 sectionOrder: 11
 articleOrder: 1
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/8197174-111-root-cause-analysis"
-featurebaseArticleId: "8197174"
-sourceCreatedAt: "2026-01-27T07:28:12.703Z"
-sourceUpdatedAt: "2026-03-01T18:50:57.595Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "c4dcd2b419b423c69faa82247a81b306b032a6d9d60b2ba6e0b4e7c6fe41f363"
 contentSha256: "41cbb795bb2006bb600bdf26ea0c988e0b4190251ef173a49ace82275e6bd8c9"
 tocDepth: 3
 ---
