@@ -405,6 +405,17 @@
 
 .docs-sidebar-summary p { margin: 0; }
 
+.docs-sidebar-summary p + p { margin-top: 8px; }
+
+.docs-sidebar-summary a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color var(--tc-motion-sidebar-color) var(--tc-ease-standard);
+}
+
+.docs-sidebar-summary a:hover,
+.docs-sidebar-summary a:focus-visible { color: var(--color-blue); }
+
 .docs-sidebar-scroll::-webkit-scrollbar {
   width: 8px;
 }

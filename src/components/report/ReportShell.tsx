@@ -309,6 +309,7 @@ function ReportSidebar({
               <p>
                 Independent, evidence-led assessment of Terra Classic’s protocol health, governance reality, economics, ecosystem traction, brand/reputation, and risk—written primarily for investors, and secondarily for builders and validators. Its goal is to replace narratives with verifiable facts, identify the true blockers to recovery, and define what must change for Terra Classic to regain competitiveness.
               </p>
+              <p>Report authored by <a href="https://dawidskinder.pl/">DawidSkinder.pl</a>.</p>
             </div>
           </footer>
         </div>
