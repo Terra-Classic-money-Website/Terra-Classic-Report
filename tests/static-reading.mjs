@@ -24,13 +24,13 @@ export async function checkStaticReading(browser, baseUrl, integrity) {
           links: Array.from(document.querySelectorAll("a[href]"), (a) => a.href),
           ids: Array.from(document.querySelectorAll("[id]"), (e) => e.id),
           images: body.querySelectorAll("img[alt]:not([alt=''])").length,
-          videos: body.querySelectorAll("video").length,
+          videoTypes: Array.from(body.querySelectorAll("video"), (video) => video.querySelector("source")?.type),
           tables: body.querySelectorAll("table:has(th):has(td)").length,
         };
       });
       assert.deepEqual(data.titles, [article?.title ?? integrity.title], route);
       assert.equal(data.images, article?.imagePlacements ?? 0, route);
-      assert.equal(data.videos, article?.videoPlacements ?? 0, route);
+      assert.deepEqual(data.videoTypes, Array(article?.videoPlacements ?? 0).fill('video/mp4; codecs="avc1.64001F, mp4a.40.2"'), route);
       assert.equal(new Set(data.ids).size, data.ids.length, route);
       if (article) {
         const original = markdownParityText(parseMarkdownFile(article.sourceFile).body).split(" ");

@@ -89,7 +89,8 @@ function ReportVideo({ src, poster, title }: Omit<VideoBlock, "type">) {
   return (
     <figure className="report-video">
       <video controls playsInline preload="metadata" poster={poster} aria-label={title}>
-        <source src={src} type="video/mp4" />
+        {/* All pinned videos use H.264 High Level 3.1 and AAC-LC. Allow native selection before fetching. */}
+        <source src={src} type='video/mp4; codecs="avc1.64001F, mp4a.40.2"' />
         <a href={src}>Open the video: {title}</a>
       </video>
     </figure>
