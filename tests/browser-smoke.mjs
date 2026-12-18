@@ -1,3 +1,4 @@
+import { checkStaticReading } from "./static-reading.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import http from "node:http";
@@ -17,6 +18,8 @@ const mimeTypes = {
   ".ico": "image/x-icon",
   ".jpg": "image/jpeg",
   ".js": "text/javascript; charset=utf-8",
+  ".md": "text/markdown; charset=utf-8",
+  ".txt": "text/plain; charset=utf-8",
   ".mp4": "video/mp4",
   ".png": "image/png",
   ".svg": "image/svg+xml",
@@ -151,6 +154,11 @@ page.on("console", (message) => {
 page.on("pageerror", (error) => browserErrors.push(`page: ${error.message}`));
 
 try {
+  await checkStaticReading(browser, baseUrl, integrity);
+  const scripts = [];
+  page.on("request", (request) => {
+    if (request.resourceType() === "script") scripts.push(request.url());
+  });
   let response = await page.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
   assert.equal(response?.status(), 200);
   assert.equal(await page.title(), expectedTitle);
@@ -197,13 +205,25 @@ try {
   await page.goto(`${baseUrl}/`, { waitUntil: "networkidle" });
 
   const search = page.getByRole("searchbox", { name: "Search report" });
+  assert.ok(!scripts.some((url) => url.includes("report-content-")), "Search corpus loaded before search");
   await search.fill("adversarial domains");
   const dataSourcesResult = page.locator(".docs-search-results a", { hasText: "13.3 Data Sources" });
   await dataSourcesResult.waitFor();
+  assert.ok(scripts.some((url) => url.includes("report-content-")), "Search did not fetch its deferred index");
   await search.press("Tab");
   await page.keyboard.press("Enter");
   await page.getByRole("heading", { level: 1, name: "13.3 Data Sources (Sources Register)" }).waitFor();
   assert.equal(new URL(page.url()).pathname, "/13-appendices/data-sources-register/");
+
+  const schema = page.locator('script[type="application/ld+json"]');
+  const currentSchema = async () => JSON.parse(await schema.textContent());
+  await page.waitForFunction(() => document.querySelector('link[rel="canonical"]').href.endsWith("/data-sources-register/"));
+  assert.equal((await currentSchema())["@type"], "Chapter");
+  assert.equal(await page.locator('link[type="text/markdown"]').getAttribute("href"), (await currentSchema()).url + "index.md");
+  await page.goBack();
+  await page.getByRole("heading", { level: 1, name: expectedTitle }).waitFor();
+  await page.waitForFunction(() => document.querySelector('link[rel="canonical"]').href === "https://report.terra-classic.money/");
+  assert.equal((await currentSchema())["@type"], "Report");
 
   response = await page.goto(`${baseUrl}/04-protocol-network-health/network-overview/`, { waitUntil: "networkidle" });
   assert.equal(response?.status(), 200);
@@ -321,6 +341,7 @@ try {
     await webkitBrowser.close();
   }
 
+  await page.setViewportSize({ width: 390, height: 844 });
   for (const placement of integrity.videos.placements) {
     const article = integrity.articles.find((entry) => entry.route === placement.route);
     assert.ok(article, `Video route ${placement.route} is absent from the integrity record.`);
@@ -349,6 +370,16 @@ try {
         videoWidth: element.videoWidth,
       };
       element.pause();
+      if (/executive-summary|chapter-07/.test(element.currentSrc)) {
+        await new Promise((resolve, reject) => {
+          const timer = setTimeout(() => reject(new Error("Video seek timed out")), 10000);
+          element.addEventListener("seeked", () => {
+            clearTimeout(timer);
+            resolve();
+          }, { once: true });
+          element.currentTime = element.duration / 2;
+        });
+      }
       element.currentTime = 0;
       return result;
     });
@@ -358,6 +389,7 @@ try {
     assert.equal(playback.videoHeight, 720, article.route);
   }
 
+  await page.setViewportSize({ width: 1600, height: 1000 });
   response = await page.goto(`${baseUrl}/05-validators-decentralization-governance/validator-economics-sustainability/`, { waitUntil: "networkidle" });
   assert.equal(response?.status(), 200);
   assert.equal(await page.locator(".docs-table-wrap").count(), 4);

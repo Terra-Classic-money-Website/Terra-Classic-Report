@@ -10,6 +10,7 @@ import {
   walkMarkdown,
 } from "./report-utils.mjs";
 
+const descriptions = JSON.parse(fs.readFileSync("content/report-descriptions.json", "utf8"));
 const markdownFiles = walkMarkdown();
 if (markdownFiles.length !== 49) {
   throw new Error("Expected 49 report markdown files including the overview, found " + markdownFiles.length + ".");
@@ -38,6 +39,8 @@ const pages = markdownFiles.map((filePath) => {
   }
   const sectionOrder = Number(parsed.metadata.sectionOrder);
   const articleOrder = Number(parsed.metadata.articleOrder);
+  const metaDescription = descriptions[sectionOrder + "." + articleOrder];
+  if (!metaDescription || metaDescription.length > 170) throw new Error("Missing or long metadata for " + slug);
   const title = String(parsed.metadata.title);
   return {
     slug,
@@ -50,6 +53,8 @@ const pages = markdownFiles.map((filePath) => {
     navHasChildren: false,
     navOrder: sectionOrder * 100 + articleOrder,
     title,
+    metaDescription,
+    groupId: "",
     description: String(parsed.metadata.description),
     status: parsed.metadata.status,
     reviewed: parsed.metadata.reviewed === true,
@@ -68,9 +73,21 @@ const pages = markdownFiles.map((filePath) => {
   return a.sectionOrder - b.sectionOrder || a.articleOrder - b.articleOrder;
 });
 
+const overview = pages.find((page) => page.slug === "start");
+const groups = overview.headings.filter((heading) => heading.depth === 3);
+const pageDir = path.resolve("tmp/report-pages");
+fs.mkdirSync(pageDir, { recursive: true });
+
 for (let index = 0; index < pages.length; index += 1) {
+  const page = pages[index];
+  if (page !== overview) {
+    const group = groups.find((heading) => heading.title.startsWith(page.sectionOrder + "."));
+    if (!group) throw new Error("Missing overview heading for " + page.group);
+    page.groupId = group.id;
+  }
   pages[index].previousSlug = pages[index - 1]?.slug ?? null;
   pages[index].nextSlug = pages[index + 1]?.slug ?? null;
+  fs.writeFileSync(path.join(pageDir, page.navOrder + ".json"), JSON.stringify(page));
 }
 
 const reportArticles = pages.filter((page) => page.slug !== "start");
@@ -82,6 +99,9 @@ const navBlueprint = sectionOrders.map((sectionOrder) => {
     items: items.map((page) => ({ type: "page", slug: page.slug, children: [] })),
   };
 });
+
+const routes = pages.map(({ slug, path, title, navTitle, navParent, navOrder }) =>
+  ({ slug, path, title, navTitle, navParent, navOrder }));
 
 const navArticleCount = navBlueprint.reduce((total, section) => total + section.items.length, 0);
 if (navBlueprint.length !== 13 || navArticleCount !== 48) {
@@ -97,7 +117,7 @@ fs.writeFileSync(
 fs.writeFileSync(
   path.join(generatedDir, "reportNav.ts"),
   "import type { ReportNavBlueprintGroup } from \"../types\";\n\nexport const reportNavBlueprint = "
-    + JSON.stringify(navBlueprint, null, 2) + " satisfies ReportNavBlueprintGroup[];\n",
+    + JSON.stringify(navBlueprint, null, 2) + " satisfies ReportNavBlueprintGroup[];\n\nexport const routes = " + JSON.stringify(routes, null, 2) + ";\n",
 );
 fs.writeFileSync(
   path.join(generatedDir, "searchIndex.ts"),

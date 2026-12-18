@@ -83,7 +83,7 @@ function validateSocialMetadata(html, label) {
 
 function validatePageIdentityMetadata(html, page, label) {
   const title = escapeHtml(page.slug === "start" ? reportTitle : `${page.title} - ${reportTitle}`);
-  const description = escapeHtml(page.description);
+  const description = escapeHtml(page.metaDescription);
   const url = absoluteUrl(canonicalPath(page));
   const expectations = [
     ["name", "description", description],
@@ -180,8 +180,13 @@ if (extractTitle(notFoundHtml) !== notFoundTitle) fail("404.html title metadata 
 if (!notFoundHtml.includes('<meta name="robots" content="noindex" />')) fail("404.html must include noindex robots metadata.");
 if (extractCanonical(notFoundHtml) !== absoluteUrl("/404.html")) fail("404.html canonical mismatch.");
 
-for (const page of pages.filter((candidate) => candidate.slug !== "start")) {
-  const routeHtmlPath = path.join(dist, page.slug, "index.html");
+if (notFoundHtml.includes("application/ld+json") || notFoundHtml.includes("text/markdown")) fail("404 advertises report content.");
+
+const index = read(path.join(dist, "llms.txt"));
+const fullReport = read(path.join(dist, "llms-full.txt"));
+const urls = new Set();
+for (const page of pages) {
+  const routeHtmlPath = path.join(dist, page.path, "index.html");
   if (!fs.existsSync(routeHtmlPath)) fail(`static route HTML missing for ${page.slug}.`);
 
   const routeHtml = read(routeHtmlPath);
@@ -192,6 +197,28 @@ for (const page of pages.filter((candidate) => candidate.slug !== "start")) {
   }
   validatePageIdentityMetadata(routeHtml, page, page.slug);
   validateSocialMetadata(routeHtml, page.slug);
+  if (urls.has(canonical)) fail("Duplicate report canonical " + canonical);
+  urls.add(canonical);
+  const schema = JSON.parse(routeHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1] ?? "null");
+  if (schema?.url !== canonical || schema.name !== page.title || schema.author?.name !== "Dawid Skinder"
+    || schema.mainEntityOfPage?.breadcrumb?.itemListElement.at(-1)?.item !== canonical) {
+    fail("Invalid structured data for " + canonical);
+  }
+  if (page.slug !== "start" && (schema["@type"] !== "Chapter" || schema.isPartOf?.url !== absoluteUrl("/")
+    || !rootHtml.includes(`id="${page.groupId}"`))) fail("Invalid report hierarchy for " + canonical);
+  const markdown = read(path.join(dist, page.path, "index.md")).trim();
+  if (!index.includes("(" + canonical + "index.md)") || !fullReport.includes(markdown)
+    || !routeHtml.includes(`type="text/markdown" href="${canonical}index.md"`)
+    || !markdown.startsWith("# " + page.title + "\n") || !markdown.includes("(" + canonical + ")")
+    || /:::video|contentSha256:|\]\([/#]/.test(markdown)) fail("Invalid Markdown export for " + canonical);
+  const headings = [...routeHtml.matchAll(/<h([2-6]) id="([^"]+)"/g)];
+  if (headings.length !== page.headings.length || headings.some((match, i) =>
+    match[2] !== page.headings[i].id || !markdown.includes(canonical + "#" + match[2])
+    || Number(match[1]) > Number(headings[i - 1]?.[1] ?? 1) + 1)) fail("Invalid heading outline for " + canonical);
+  if (!routeHtml.includes('<article class="docs-article">') || !routeHtml.includes('class="docs-markdown"')
+    || routeHtml.includes("report-content-")) fail("Missing static content or eager full report on " + canonical);
+  const poster = page.body.match(/^:::video src="[^"]+" poster="([^"]+)"/)?.[1];
+  if (poster && !routeHtml.includes(`fetchpriority="high" href="${poster}"`)) fail("Missing poster preload for " + canonical);
 }
 
 const cname = read(path.join(dist, "CNAME")).trim();
@@ -205,7 +232,7 @@ const distFiles = listFiles(dist);
 const artifactBytes = distFiles.reduce((total, filePath) => total + fs.statSync(filePath).size, 0);
 if (artifactBytes >= hardArtifactBytes) fail("published artifact exceeds the 950 MiB hard limit.");
 if (artifactBytes >= warningArtifactBytes) console.warn("Warning: published artifact exceeds the 750 MiB warning threshold.");
-for (const filePath of distFiles.filter((candidate) => /\.(?:html|js|xml|txt)$/i.test(candidate))) {
+for (const filePath of distFiles.filter((candidate) => /\.(?:html|js|xml|txt|md)$/i.test(candidate))) {
   const source = read(filePath);
   if (/docs\.terra-classic\.money|Terra Classic Docs|docs-terra-classic-money-ogimage/.test(source)) {
     fail("legacy public Docs identity remains in " + path.relative(dist, filePath) + ".");
