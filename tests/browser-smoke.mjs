@@ -224,15 +224,18 @@ try {
   assert.equal(new URL(page.url()).pathname, "/13-appendices/data-sources-register/");
 
   const schema = page.locator('script[type="application/ld+json"]');
-  const currentSchema = async () => JSON.parse(await schema.textContent())["@graph"];
+  const currentSchema = async () => (await schema.allTextContents()).map((text) => JSON.parse(text));
   await page.waitForFunction(() => document.querySelector('link[rel="canonical"]').href.endsWith("/data-sources-register/"));
   const chapter = (await currentSchema()).find((node) => node["@type"] === "Article");
+  assert.equal(chapter.datePublished, "2026-07-13T16:40:19Z");
+  assert.equal(await page.locator('meta[property="og:type"]').getAttribute("content"), "article");
   assert.equal(chapter.additionalType, "https://schema.org/Chapter");
   assert.equal((await currentSchema()).find((node) => node["@type"] === "BreadcrumbList").itemListElement.at(-1).item, chapter.url);
   assert.equal(await page.locator('link[type="text/markdown"]').getAttribute("href"), chapter.url + "index.md");
   await page.goBack();
   await page.getByRole("heading", { level: 1, name: expectedTitle }).waitFor();
   await page.waitForFunction(() => document.querySelector('link[rel="canonical"]').href === "https://report.terra-classic.money/");
+  assert.equal(await page.locator('meta[property="og:type"]').getAttribute("content"), "website");
   assert.deepEqual((await currentSchema()).map((node) => node["@type"]), ["Report", "WebPage"]);
 
   response = await page.goto(`${baseUrl}/04-protocol-network-health/network-overview/`, { waitUntil: "networkidle" });

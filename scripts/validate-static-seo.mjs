@@ -59,9 +59,9 @@ function pngDimensions(filePath) {
   return { width: source.readUInt32BE(16), height: source.readUInt32BE(20) };
 }
 
-function validateSocialMetadata(html, label) {
+function validateSocialMetadata(html, label, type = "website") {
   const expectations = [
-    ["property", "og:type", "website"],
+    ["property", "og:type", type],
     ["property", "og:site_name", "Terra Classic Report"],
     ["property", "og:locale", "en_US"],
     ["property", "og:image", ogImageUrl],
@@ -180,17 +180,22 @@ for (const page of pages) {
     fail(`${page.slug} canonical mismatch. Expected ${expectedCanonical}, found ${canonical}.`);
   }
   validatePageIdentityMetadata(routeHtml, page, page.slug);
-  validateSocialMetadata(routeHtml, page.slug);
+  validateSocialMetadata(routeHtml, page.slug, page.slug === "start" ? "website" : "article");
   if (urls.has(canonical)) fail("Duplicate report canonical " + canonical);
   urls.add(canonical);
-  const scripts = [...routeHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
-  if (scripts.length !== 1) fail("Expected one structured data graph for " + canonical);
-  const graph = JSON.parse(scripts[0][1])["@graph"];
+  const scripts = [...routeHtml.matchAll(/<script type="application\/ld\+json" data-report>([\s\S]*?)<\/script>/g)];
+  const graph = scripts.map((match) => JSON.parse(match[1]));
   const overview = page.slug === "start";
+  if (graph.length !== (overview ? 2 : 3) || graph.some((node) => node["@context"] !== "https://schema.org")
+    || new Set(graph.map((node) => node["@id"])).size !== graph.length) {
+    fail("Invalid structured data blocks for " + canonical);
+  }
   const entity = graph.find((node) => node["@type"] === (overview ? "Report" : "Article"));
   const webPage = graph.find((node) => node["@type"] === "WebPage");
   const crumbs = graph.find((node) => node["@type"] === "BreadcrumbList");
   if (entity?.url !== canonical || entity.name !== page.title || entity.author?.name !== "Dawid Skinder"
+    || entity.author["@type"] !== "Person" || entity.author.url !== "https://dawidskinder.pl/"
+    || entity.datePublished !== "2026-07-13T16:40:19Z" || entity.description !== page.metaDescription
     || entity.image !== ogImageUrl || entity.mainEntityOfPage?.["@id"] !== canonical
     || webPage?.["@id"] !== canonical || webPage.mainEntity?.["@id"] !== entity["@id"]) {
     fail("Invalid structured data for " + canonical);
