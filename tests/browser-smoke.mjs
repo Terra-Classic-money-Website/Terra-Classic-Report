@@ -158,7 +158,10 @@ try {
   assert.equal(await page.locator(".docs-nav-group").count(), 13);
   assert.equal(await page.locator(".docs-nav a.docs-nav-link").count(), 48);
   assert.equal(await page.locator(".docs-markdown a[href^='/']").count(), 48);
-  assert.equal(await page.locator(".docs-sidebar-summary").innerText(), expectedSidebarSummary);
+  assert.equal(await page.locator(".docs-sidebar-summary p").first().innerText(), expectedSidebarSummary);
+  const authorLink = page.getByRole("link", { name: "DawidSkinder.pl" });
+  assert.equal(await authorLink.getAttribute("href"), "https://dawidskinder.pl/");
+  assert.equal(await page.locator(".docs-sidebar-summary p").last().innerText(), "Report authored by DawidSkinder.pl.");
   assert.equal(await page.locator(".docs-sidebar-summary strong").count(), 0);
   const desktopLogo = page.locator(".docs-brand-full");
   assert.equal(await desktopLogo.getAttribute("src"), "/assets/terraclassic-report-logo.svg");
