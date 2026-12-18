@@ -6,12 +6,6 @@ reviewed: true
 section: "10. Competitive Benchmarking and Strategic Position"
 sectionOrder: 10
 articleOrder: 1
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/9421812-101-benchmark-framework"
-featurebaseArticleId: "9421812"
-sourceCreatedAt: "2026-01-27T07:25:54.574Z"
-sourceUpdatedAt: "2026-03-01T17:44:13.553Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "c629c09cb70d88ed273c3fe18666ea3d01b39243bbdd6ac4fd24baae48ffce7c"
 contentSha256: "4b51701fc4d31527df280429c5ae8b2f018315480a003436e8ee5a3e3e82dbad"
 tocDepth: 3
 ---

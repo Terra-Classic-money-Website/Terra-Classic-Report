@@ -6,12 +6,6 @@ reviewed: true
 section: "4. Protocol & Network Health (L1 Reality)"
 sectionOrder: 4
 articleOrder: 2
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/6018396-42-performance-and-reliability"
-featurebaseArticleId: "6018396"
-sourceCreatedAt: "2026-01-26T19:11:36.323Z"
-sourceUpdatedAt: "2026-02-15T19:27:56.622Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "6dd99819c0cbbc6ade20afd56ffaee3ee841caf10d72de5ebcc3b74493cc9d0f"
 contentSha256: "5c4b220fec2b5d202df23a3c38e97026ff0204aaab713bfdd8c27dfc122ffe19"
 tocDepth: 3
 ---

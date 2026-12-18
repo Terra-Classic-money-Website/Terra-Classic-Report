@@ -6,12 +6,6 @@ reviewed: true
 section: "7. Builders, Products, and Real Adoption (L2 and Apps)"
 sectionOrder: 7
 articleOrder: 2
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/1712580-72-application-ecosystem-overview"
-featurebaseArticleId: "1712580"
-sourceCreatedAt: "2026-01-27T07:23:17.126Z"
-sourceUpdatedAt: "2026-02-27T15:47:32.006Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "af1e65f8700cfe82f2eb16f35b5ab9fd9d9032121efe0061e42322a9fbe9e966"
 contentSha256: "6206901d096fb859aa7cf03e177a9526ea39d5d81449a5ac4521810b9468dca4"
 tocDepth: 3
 ---

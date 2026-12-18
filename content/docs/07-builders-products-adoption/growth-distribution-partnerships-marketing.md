@@ -6,12 +6,6 @@ reviewed: true
 section: "7. Builders, Products, and Real Adoption (L2 and Apps)"
 sectionOrder: 7
 articleOrder: 5
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/8661541-75-growth-distribution-partnerships-and-marketing"
-featurebaseArticleId: "8661541"
-sourceCreatedAt: "2026-01-27T07:23:44.927Z"
-sourceUpdatedAt: "2026-02-15T19:27:56.705Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "a98266c39b226fdb7a3004cb7e43cad3e35d4651fd13b201469f59edf547d312"
 contentSha256: "3c23cbbf2304b9e017c4554894c2ad29620efc9a284d33f66b8a1fbd7c2dc432"
 tocDepth: 3
 ---

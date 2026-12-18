@@ -6,12 +6,6 @@ reviewed: true
 section: "12. What Must Happen Next: Accountability, Proof, and Investor Measurement"
 sectionOrder: 12
 articleOrder: 3
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/1426966-123-proof-requirements-what-validators-must-publish-or-enable"
-featurebaseArticleId: "1426966"
-sourceCreatedAt: "2026-01-27T07:29:19.768Z"
-sourceUpdatedAt: "2026-02-15T19:27:56.705Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "97a0def957cb5f37d817ed704118744c53ea1722fb125468ae96857d18ced085"
 contentSha256: "30cf6f8b39532c26122b66ead697b3d835adb63025f84a7130bcd4c2fb112e2f"
 tocDepth: 3
 ---

@@ -6,12 +6,6 @@ reviewed: true
 section: "4. Protocol & Network Health (L1 Reality)"
 sectionOrder: 4
 articleOrder: 5
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/8079343-45-interoperability-and-ecosystem-connectivity"
-featurebaseArticleId: "8079343"
-sourceCreatedAt: "2026-01-26T19:12:10.904Z"
-sourceUpdatedAt: "2026-02-15T19:27:56.622Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "123903ed2c3a40bc18e63f23c0be285df1ebb10c941d7c672f5e5f408239c62c"
 contentSha256: "127888b488651a616222faf03f60b41c2ce8e8579e2e1de898b433a3edc17ead"
 tocDepth: 3
 ---

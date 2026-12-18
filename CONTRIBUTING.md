@@ -1,50 +1,34 @@
 # Contributing to Terra Classic Report
 
-Terra Classic Report is a controlled publication generated from the live Featurebase report.
+The report is maintained as Markdown in `content/docs`, with local media in `public/assets/report`. These files are the content source of truth.
 
 ## Content corrections
 
-Featurebase is the sole content source of truth. Do not directly rewrite imported report claims in content/docs.
-
 For a factual, editorial, structural, image, or citation correction:
 
-1. Document the issue and its source.
-2. Correct the live Featurebase article.
-3. Run npm run report:import.
-4. Review the generated markdown and import manifest.
-5. Run npm run check.
+1. Document the issue and the evidence supporting the change.
+2. Edit the relevant Markdown or local asset, preserving the report's meaning and citations unless the correction requires a change.
+3. Update the affected content hash and local integrity record in `content/report-integrity.json`, along with any relevant image alt-text record. Review any changed placement or count contracts in the validation scripts and tests.
+4. Run `npm run check` and review the rendered result.
 
-This keeps the public report, source IDs, timestamps, hashes, media placements, and local website content aligned.
+The integrity record protects the reviewed publication against unintended changes; intentional content updates must update the corresponding checks as part of the same change.
 
 ## Code contributions
 
-Pull requests may improve:
-
-- accessibility
-- markdown rendering
-- navigation and search behavior
-- import reliability and diagnostics
-- media validation
-- SEO and static-route generation
-- tests and GitHub Pages deployment
-
-Do not redesign the website. The existing visual system, layout, spacing, typography, and responsive behavior are intentional constraints.
+Pull requests may improve accessibility, Markdown rendering, navigation, search, media validation, SEO, tests, and GitHub Pages deployment. Preserve the existing visual system, layout, spacing, typography, and responsive behavior.
 
 ## Required validation
-
-Run:
 
 ```bash
 npm ci
 npm run check
-npm run report:import:check
 ```
 
-The pull request should state what changed, why it changed, which validation commands ran, and whether the change affects imported content or only the application.
+Describe what changed, why, and which validation commands ran.
 
 ## Branch and release rules
 
-- Use dev for development.
-- main is the production GitHub Pages branch.
-- Do not merge or push to main without an explicit release decision.
-- Never commit owner-only source material from - KNOWLEDGE or local process records from docs.
+- Use `dev` for development.
+- `main` is the production GitHub Pages branch.
+- Do not merge or push to `main` without an explicit release decision.
+- Never commit owner-only source material from `- KNOWLEDGE` or local process records from `docs`.

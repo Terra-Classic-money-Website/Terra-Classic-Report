@@ -6,12 +6,6 @@ reviewed: true
 section: "4. Protocol & Network Health (L1 Reality)"
 sectionOrder: 4
 articleOrder: 3
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/3831157-43-security-posture-and-future-threats"
-featurebaseArticleId: "3831157"
-sourceCreatedAt: "2026-01-26T19:11:45.449Z"
-sourceUpdatedAt: "2026-02-15T19:27:56.622Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "3bbe17fe6414bf9feb4463162b96730d55995cb69b7145f1c50b1c112ad590c8"
 contentSha256: "7c500e49e86b19a2148057d698682d3fe98c8df87c8b817f4f39c8289ed88d1e"
 tocDepth: 3
 ---

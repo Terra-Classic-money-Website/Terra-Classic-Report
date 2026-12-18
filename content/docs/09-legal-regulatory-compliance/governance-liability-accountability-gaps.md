@@ -6,12 +6,6 @@ reviewed: true
 section: "9. Legal, Regulatory, and Compliance Risk"
 sectionOrder: 9
 articleOrder: 2
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/3348393-92-governance-liability-and-accountability-gaps"
-featurebaseArticleId: "3348393"
-sourceCreatedAt: "2026-01-27T07:25:27.179Z"
-sourceUpdatedAt: "2026-02-15T19:27:56.705Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "e81889ff6e222c22961d8a48d206646e754e8ce587d86aa95863dbcb47f968eb"
 contentSha256: "4daf274da67b8844dda78f90e13e930255cf287f86406c47956f4c3a785c484f"
 tocDepth: 3
 ---

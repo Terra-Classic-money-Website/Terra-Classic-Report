@@ -6,12 +6,6 @@ reviewed: true
 section: "8. Brand, Reputation, and Community Dynamics"
 sectionOrder: 8
 articleOrder: 1
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/0422568-81-brand-reality-and-narrative-coherence"
-featurebaseArticleId: "0422568"
-sourceCreatedAt: "2026-01-27T07:24:24.059Z"
-sourceUpdatedAt: "2026-02-28T18:37:37.888Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "bed9b32327bb0b8279dcfcfb991819028ed546630eabaf2a8e7cfd5390f69001"
 contentSha256: "e13a6c019320ea784b7b037f43b39d0d536329557f3454b1b2d15d858e2bc422"
 tocDepth: 3
 ---

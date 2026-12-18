@@ -6,12 +6,6 @@ reviewed: true
 section: "6. Tokenomics, Monetary Reality, and Market Structure (LUNC/USTC)"
 sectionOrder: 6
 articleOrder: 3
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/6210764-63-demand-fees-and-economic-utility"
-featurebaseArticleId: "6210764"
-sourceCreatedAt: "2026-01-26T19:22:22.239Z"
-sourceUpdatedAt: "2026-02-27T15:44:47.511Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "c19b4a0d67f767993243f7d8637db792bf78f7e47d10c8bfa502db4920c35c79"
 contentSha256: "68fe48d23e72d494040c21965bd7555952e1e3324cab6dc0d36e6a193c68e03a"
 tocDepth: 3
 ---

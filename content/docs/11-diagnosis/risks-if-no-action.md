@@ -6,12 +6,6 @@ reviewed: true
 section: "11. Diagnosis: Why Terra Classic Remains Weak (4-Year Answer)"
 sectionOrder: 11
 articleOrder: 3
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/2503893-113-risks-if-diagnosis-holds-and-no-action-is-taken"
-featurebaseArticleId: "2503893"
-sourceCreatedAt: "2026-01-29T21:44:36.243Z"
-sourceUpdatedAt: "2026-02-15T19:27:57.683Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "292e3f41c59843f38645cd7273076ec81c2377d7f54ad8b869513e9d82ef9b9d"
 contentSha256: "800f435432861696e9f229c63b93b495a6e288f867d8f526e4ca524bda6a74de"
 tocDepth: 2
 ---

@@ -6,12 +6,6 @@ reviewed: true
 section: "12. What Must Happen Next: Accountability, Proof, and Investor Measurement"
 sectionOrder: 12
 articleOrder: 5
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/1377401-125-how-this-report-stays-alive-accountability-workflow-not-roadmap"
-featurebaseArticleId: "1377401"
-sourceCreatedAt: "2026-01-27T07:30:00.181Z"
-sourceUpdatedAt: "2026-02-15T19:27:56.705Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "e5b93ac7874a60be8f940ac9bff001cfb6d90b66fcade6ecd25244c874c3c54d"
 contentSha256: "962524ee922aaa4d063a66178133cad94e07d034fb0f7c0b8aaaff2df0e26c34"
 tocDepth: 3
 ---

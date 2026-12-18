@@ -6,12 +6,6 @@ reviewed: true
 section: "6. Tokenomics, Monetary Reality, and Market Structure (LUNC/USTC)"
 sectionOrder: 6
 articleOrder: 2
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/0716730-62-supply-inflationdeflation-burns-and-scenarios"
-featurebaseArticleId: "0716730"
-sourceCreatedAt: "2026-01-26T19:22:10.520Z"
-sourceUpdatedAt: "2026-02-15T19:27:56.705Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "0c371234aaedbd303ede61beb0844a89ca0a654aae36bfc23723ae3e78119677"
 contentSha256: "ac317c58359d2b3da64e8c58cf24efbea633b3f829db5fab2d281cea0c8565f7"
 tocDepth: 3
 ---

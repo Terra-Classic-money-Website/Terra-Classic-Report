@@ -6,12 +6,6 @@ reviewed: true
 section: "5. Validators, Decentralization, and Governance Execution"
 sectionOrder: 5
 articleOrder: 2
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/0598711-52-decentralization-reality-check"
-featurebaseArticleId: "0598711"
-sourceCreatedAt: "2026-01-26T19:13:12.967Z"
-sourceUpdatedAt: "2026-02-15T19:27:56.622Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "42ec04fc2d79daafa98888aff1014bc22846d91b8e36aa245be06d814c8a967a"
 contentSha256: "03db9411c22ab95bc11ff72b114704292884f6cdabf0d847638ab8a77b28b7e0"
 tocDepth: 3
 ---

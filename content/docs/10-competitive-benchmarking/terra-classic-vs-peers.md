@@ -6,12 +6,6 @@ reviewed: true
 section: "10. Competitive Benchmarking and Strategic Position"
 sectionOrder: 10
 articleOrder: 2
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/3285448-102terra-classic-vs-peers"
-featurebaseArticleId: "3285448"
-sourceCreatedAt: "2026-01-27T07:26:07.122Z"
-sourceUpdatedAt: "2026-02-27T15:52:57.080Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "8f59c9d6f107328dc16ead848f3bdf0889d8381b7c18fb5412ff8cd786698e79"
 contentSha256: "4e32e9274bc113836695b3c47bbeddf9172a3ae59cec8ba1999e2eade38320c2"
 tocDepth: 3
 ---

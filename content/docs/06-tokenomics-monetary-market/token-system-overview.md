@@ -6,12 +6,6 @@ reviewed: true
 section: "6. Tokenomics, Monetary Reality, and Market Structure (LUNC/USTC)"
 sectionOrder: 6
 articleOrder: 1
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/2276212-61-token-system-overview"
-featurebaseArticleId: "2276212"
-sourceCreatedAt: "2026-01-26T19:21:54.987Z"
-sourceUpdatedAt: "2026-02-28T17:51:03.346Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "a247b03f8a694c99a7365b0aa843ce9bdbfea2f6de6b69e6dd01632ddc5d7b66"
 contentSha256: "2e3fa87c6360c6321d7567ad5e1f3c45ccdd16cfaec80e9c4296f072dea78d79"
 tocDepth: 2
 ---

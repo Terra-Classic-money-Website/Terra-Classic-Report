@@ -6,12 +6,6 @@ reviewed: true
 section: "11. Diagnosis: Why Terra Classic Remains Weak (4-Year Answer)"
 sectionOrder: 11
 articleOrder: 2
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/3989506-112-red-flags-and-dealbreakers"
-featurebaseArticleId: "3989506"
-sourceCreatedAt: "2026-01-27T07:28:20.342Z"
-sourceUpdatedAt: "2026-02-15T19:27:56.705Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "791b63824c7b5e97ba1cb8938990df712f503a2e18c8d08d2bb3e81588837a4f"
 contentSha256: "287d76f536320dd2c32737c32c0f3c02d0a2dc0587d2f3d35de57fbf0dae8dd1"
 tocDepth: 3
 ---

@@ -6,12 +6,6 @@ reviewed: true
 section: "13. Appendices"
 sectionOrder: 13
 articleOrder: 1
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/2970609-131-who-is-responsible-for-terra-classic-validator-duties-in"
-featurebaseArticleId: "2970609"
-sourceCreatedAt: "2026-02-24T16:40:36.375Z"
-sourceUpdatedAt: "2026-03-01T19:54:36.631Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "800d74dfe3c5e3c86d8cee29850d980c1fb4c6970bdc4ef50f00cf4b44e7533f"
 contentSha256: "ba82b138a9ad8fc9b3a5e50d438ea2364f28d8cd4be1689ee771e8f3f2fbc84a"
 tocDepth: 3
 ---

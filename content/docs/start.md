@@ -6,12 +6,6 @@ reviewed: true
 section: "Report overview"
 sectionOrder: 0
 articleOrder: 0
-sourceUrl: "https://terraclassic.featurebase.app/en/help"
-featurebaseArticleId: "vpvxg4bpqjhjc0ie"
-sourceCreatedAt: "2026-01-23T22:37:40.155Z"
-sourceUpdatedAt: "2026-01-30T17:30:26.736Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "227eeb9e26bbacbd34f3511b265303fc14669af47d0b4cef633b1f6da2b7f55f"
 contentSha256: "6de91ebb90a7c180a675d55e86a6e8c41ca778c8119a1f3e7061bcf787031f79"
 tocDepth: 3
 ---

@@ -10,7 +10,7 @@ const dist = path.join(root, "dist");
 const outputDir = path.join(root, "test-results/report-browser");
 const expectedTitle = "Terra Classic Four Years After: State of the Chain Report (2022–2026)";
 const expectedSidebarSummary = "Independent, evidence-led assessment of Terra Classic’s protocol health, governance reality, economics, ecosystem traction, brand/reputation, and risk—written primarily for investors, and secondarily for builders and validators. Its goal is to replace narratives with verifiable facts, identify the true blockers to recovery, and define what must change for Terra Classic to regain competitiveness.";
-const importManifest = JSON.parse(fs.readFileSync(path.join(root, "content/report-import-manifest.json"), "utf8"));
+const integrity = JSON.parse(fs.readFileSync(path.join(root, "content/report-integrity.json"), "utf8"));
 const mimeTypes = {
   ".css": "text/css; charset=utf-8",
   ".html": "text/html; charset=utf-8",
@@ -321,10 +321,9 @@ try {
     await webkitBrowser.close();
   }
 
-  const articleById = new Map(importManifest.articles.map((article) => [article.featurebaseArticleId, article]));
-  for (const placement of importManifest.videos.placements) {
-    const article = articleById.get(placement.articleId);
-    assert.ok(article, `Video article ${placement.articleId} is absent from the import manifest.`);
+  for (const placement of integrity.videos.placements) {
+    const article = integrity.articles.find((entry) => entry.route === placement.route);
+    assert.ok(article, `Video route ${placement.route} is absent from the integrity record.`);
     response = await page.goto(`${baseUrl}${article.route}`, { waitUntil: "domcontentloaded" });
     assert.equal(response?.status(), 200, article.route);
     const articleVideo = page.locator("video");

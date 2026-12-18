@@ -4,7 +4,7 @@ import path from "node:path";
 import sharp from "sharp";
 
 const root = process.cwd();
-const manifest = JSON.parse(fs.readFileSync(path.join(root, "content/report-import-manifest.json"), "utf8"));
+const manifest = JSON.parse(fs.readFileSync(path.join(root, "content/report-integrity.json"), "utf8"));
 const errors = [];
 const maxFileBytes = 100 * 1024 * 1024;
 const hardArtifactBytes = 950 * 1024 * 1024;

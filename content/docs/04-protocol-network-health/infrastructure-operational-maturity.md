@@ -6,12 +6,6 @@ reviewed: true
 section: "4. Protocol & Network Health (L1 Reality)"
 sectionOrder: 4
 articleOrder: 4
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/1175621-44-infrastructure-and-operational-maturity"
-featurebaseArticleId: "1175621"
-sourceCreatedAt: "2026-01-26T19:11:58.058Z"
-sourceUpdatedAt: "2026-02-15T19:27:56.622Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "ccc000004afd80ad2bb52868581cf2e10dad7be97b7f3e21e2aaac385c311680"
 contentSha256: "ca8cbc54697b33b3cef5a36e62ed309e335e3d7bebee3661617a2f54ce0c4b17"
 tocDepth: 2
 ---

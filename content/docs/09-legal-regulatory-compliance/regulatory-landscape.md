@@ -6,12 +6,6 @@ reviewed: true
 section: "9. Legal, Regulatory, and Compliance Risk"
 sectionOrder: 9
 articleOrder: 1
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/0411057-91-regulatory-landscape-relevant-to-terra-classic"
-featurebaseArticleId: "0411057"
-sourceCreatedAt: "2026-01-27T07:25:14.440Z"
-sourceUpdatedAt: "2026-03-01T17:25:23.430Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "e9581a159f45af5154009c6980730536147a3f099526125402233a9376d782d6"
 contentSha256: "48b7909cc5fca2f52aceb8cde6fd54c23146c02ee2201fccea03c87262088664"
 tocDepth: 3
 ---

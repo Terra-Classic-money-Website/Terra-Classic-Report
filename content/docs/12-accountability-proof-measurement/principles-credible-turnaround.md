@@ -6,12 +6,6 @@ reviewed: true
 section: "12. What Must Happen Next: Accountability, Proof, and Investor Measurement"
 sectionOrder: 12
 articleOrder: 1
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/4482667-121-principles-for-a-credible-turnaround-evidence-bound"
-featurebaseArticleId: "4482667"
-sourceCreatedAt: "2026-01-27T07:28:59.400Z"
-sourceUpdatedAt: "2026-03-01T21:04:17.460Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "10b5c0e97b18f3d0611764eb0bc3ac7f7bbe265cdfb79be872cecd6c9ea902be"
 contentSha256: "9b97392ff99b9fe7ff99c385b472e2bd030cd11f7846911bc1f89becedac12e9"
 tocDepth: 2
 ---

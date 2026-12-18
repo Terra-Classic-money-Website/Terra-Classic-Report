@@ -6,12 +6,6 @@ reviewed: true
 section: "7. Builders, Products, and Real Adoption (L2 and Apps)"
 sectionOrder: 7
 articleOrder: 1
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/5571680-71-developer-activity-and-software-delivery"
-featurebaseArticleId: "5571680"
-sourceCreatedAt: "2026-01-27T07:22:36.477Z"
-sourceUpdatedAt: "2026-02-28T18:28:04.937Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "0fbc9b36b00df394e449cc2ed2a8ef673bf26e89df404dd63e7f9bea9ae60099"
 contentSha256: "add4961b3e3582a8804ab04264d66a07e81ae23d676a6d1c9872eb9f1ea2b1b4"
 tocDepth: 3
 ---

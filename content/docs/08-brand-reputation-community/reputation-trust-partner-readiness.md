@@ -6,12 +6,6 @@ reviewed: true
 section: "8. Brand, Reputation, and Community Dynamics"
 sectionOrder: 8
 articleOrder: 2
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/5211409-82-reputation-trust-and-partner-readiness-risk-register-report-ready"
-featurebaseArticleId: "5211409"
-sourceCreatedAt: "2026-01-27T07:24:41.535Z"
-sourceUpdatedAt: "2026-02-15T19:27:56.705Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "afd054b1c05b5811031c3578f5487522e298f5f3cdb0ed7c52db08015b4d2d93"
 contentSha256: "88aae9a95324adc2e406844c451d921cd68de95cd9a87db5490dd4dbaf422a1c"
 tocDepth: 3
 ---

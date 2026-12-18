@@ -6,12 +6,6 @@ reviewed: true
 section: "5. Validators, Decentralization, and Governance Execution"
 sectionOrder: 5
 articleOrder: 3
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/6572410-53-governance-participation-and-decision-quality"
-featurebaseArticleId: "6572410"
-sourceCreatedAt: "2026-01-26T19:13:27.980Z"
-sourceUpdatedAt: "2026-02-15T19:27:56.622Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "afafec7b9242259d48c671d7afee903b1b504190c93da4ae0581de1b2e6cf995"
 contentSha256: "eb6dab91eedac08f1185a247c1412044f6a5ca4bab2d304582e53ce923819c4e"
 tocDepth: 2
 ---

@@ -6,12 +6,6 @@ reviewed: true
 section: "13. Appendices"
 sectionOrder: 13
 articleOrder: 2
-sourceUrl: "https://terraclassic.featurebase.app/en/help/articles/1741238-132-glossary-beginner-friendly"
-featurebaseArticleId: "1741238"
-sourceCreatedAt: "2026-02-14T19:50:55.694Z"
-sourceUpdatedAt: "2026-02-24T16:40:56.287Z"
-importedAt: "2026-07-13T14:07:31.207Z"
-sourceBodySha256: "921127d98fe374ac60ec72f1717920595c32fcd3563df7f403b03b31da8d636f"
 contentSha256: "2f8a66a1b3bdc2eb6112f708d67562be4a97df63f3b27a7ee6e1189e54e7cad8"
 tocDepth: 2
 ---
