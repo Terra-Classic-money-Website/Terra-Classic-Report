@@ -2,8 +2,10 @@ import type { RenderedPage } from "./types";
 
 export const siteUrl = "https://report.terra-classic.money";
 export const siteName = "Terra Classic Four Years After: State of the Chain Report (2022–2026)";
-const author = { "@type": "Person", name: "Dawid Skinder", url: "https://dawidskinder.pl/" };
-const report = { "@type": "Report", "@id": siteUrl + "/#report", name: siteName, url: siteUrl + "/", author };
+// The web edition and all chapters first went live together (release cc45831).
+const datePublished = "2026-07-13T16:40:19Z";
+const author = { "@type": "Person", "@id": siteUrl + "/#author", name: "Dawid Skinder", url: "https://dawidskinder.pl/" };
+const report = { "@type": "Report", "@id": siteUrl + "/#report", name: siteName, url: siteUrl + "/", author, datePublished };
 
 export function structuredData(page: RenderedPage) {
   const overview = page.slug === "start";
@@ -18,6 +20,7 @@ export function structuredData(page: RenderedPage) {
       articleSection: page.group,
       url,
       author,
+      datePublished,
       isPartOf: report,
     }),
     description: page.metaDescription,
@@ -42,8 +45,9 @@ export function structuredData(page: RenderedPage) {
     mainEntity: { "@id": entity["@id"] },
     ...(!overview && { breadcrumb: { "@id": breadcrumb["@id"] } }),
   };
-  return JSON.stringify({
-    "@context": "https://schema.org",
-    "@graph": overview ? [entity, webPage] : [entity, webPage, breadcrumb],
-  }).replaceAll("<", "\\u003c");
+  // Keep the entities linked while exposing each type to parsers that only read top-level objects.
+  const nodes = overview ? [entity, webPage] : [entity, webPage, breadcrumb];
+  return nodes.map((node) =>
+    JSON.stringify({ "@context": "https://schema.org", ...node }).replaceAll("<", "\\u003c"),
+  );
 }

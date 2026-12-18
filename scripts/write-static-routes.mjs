@@ -49,7 +49,7 @@ function renderDocument(page) {
   ];
   if (page) {
     head.push(
-      `<script type="application/ld+json">${structuredData(rendered)}</script>`,
+      ...structuredData(rendered).map((json) => `<script type="application/ld+json" data-report>${json}</script>`),
       `<link rel="alternate" type="text/markdown" href="${canonical}index.md" />`,
     );
     const module = pageModules.get(String(page.navOrder));
@@ -68,6 +68,7 @@ function renderDocument(page) {
     .replace(/<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${description}" />`)
     .replace(/<meta property="og:title" content="[^"]*" \/>/, `<meta property="og:title" content="${title}" />`)
     .replace(/<meta property="og:description" content="[^"]*" \/>/, `<meta property="og:description" content="${description}" />`)
+    .replace('<meta property="og:type" content="website" />', `<meta property="og:type" content="${page && !overview ? "article" : "website"}" />`)
     .replace(/<meta property="og:url" content="[^"]*" \/>/, `<meta property="og:url" content="${canonical}" />`)
     .replace(/<meta name="twitter:title" content="[^"]*" \/>/, `<meta name="twitter:title" content="${title}" />`)
     .replace(/<meta name="twitter:description" content="[^"]*" \/>/, `<meta name="twitter:description" content="${description}" />`)

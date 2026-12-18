@@ -156,10 +156,11 @@ export function App({ initialPage }: { initialPage: RenderedPage | null }) {
   }, []);
 
   useEffect(() => {
-    const schema = document.querySelector('script[type="application/ld+json"]');
+    const schemas = document.head.querySelectorAll('script[type="application/ld+json"][data-report]');
     const alternate = document.querySelector('link[rel="alternate"][type="text/markdown"]');
     if (!page) {
-      schema?.remove();
+      schemas.forEach((script) => script.remove());
+      setMetaContent('meta[property="og:type"]', "website");
       alternate?.remove();
       setRobotsNoIndex(true);
       document.title = NOT_FOUND_TITLE;
@@ -176,10 +177,20 @@ export function App({ initialPage }: { initialPage: RenderedPage | null }) {
     setRobotsNoIndex(false);
     const title = page.slug === "start" ? SITE_NAME : `${page.title} - ${SITE_NAME}`;
     const canonicalUrl = SITE_URL + page.path;
-    const data = schema ?? document.createElement("script");
-    data.setAttribute("type", "application/ld+json");
-    data.textContent = structuredData(page);
-    if (!schema) document.head.append(data);
+    const blocks = structuredData(page);
+    blocks.forEach((json, index) => {
+      const script = schemas[index] ?? document.createElement("script");
+      if (script.textContent !== json) script.textContent = json;
+      if (!schemas[index]) {
+        script.setAttribute("type", "application/ld+json");
+        script.setAttribute("data-report", "");
+        document.head.append(script);
+      }
+    });
+    schemas.forEach((script, index) => {
+      if (index >= blocks.length) script.remove();
+    });
+    setMetaContent('meta[property="og:type"]', page.slug === "start" ? "website" : "article");
     const markdown = alternate ?? document.createElement("link");
     markdown.setAttribute("rel", "alternate");
     markdown.setAttribute("type", "text/markdown");
